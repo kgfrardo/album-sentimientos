@@ -1,0 +1,2085 @@
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#F7F4EF">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Álbum de Sentimientos</title>
+
+  <!-- Tipografía cálida y legible: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF7F2',
+            sand: '#F2ECE3',
+            card: '#FFFFFF',
+            ink: '#2E2A27',
+            muted: '#736C64',
+            line: '#E8E0D5',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2E2A27;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ocultar scrollbar horizontal en chips manteniendo scroll táctil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.24s ease-out forwards;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+    .recording-dot {
+      animation: gentlePulse 1.25s ease-in-out infinite;
+    }
+
+    audio {
+      height: 38px;
+      border-radius: 9999px;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#E8E0D5] selection:text-[#2E2A27]">
+
+  <!-- =========================================================
+       ENCABEZADO PRINCIPAL
+  ========================================================= -->
+  <header class="sticky top-0 z-30 bg-[#FAF7F2]/92 backdrop-blur-md border-b border-[#E8E0D5]/80">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F2ECE3] text-[#6B635B]" aria-hidden="true">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </span>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-ink">Álbum de Sentimientos</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-muted mt-0.5">Un diario íntimo para nombrar lo que sientes, a tu ritmo.</p>
+      </div>
+
+      <!-- Botón principal en escritorio/tablet -->
+      <button
+        id="btn-new-desktop"
+        type="button"
+        class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-sm font-medium shadow-sm hover:bg-[#443E39] active:scale-[0.98] transition-all cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        Nueva emoción
+      </button>
+    </div>
+
+    <!-- Nota discreta de privacidad local -->
+    <div class="bg-[#F2ECE3]/80 border-t border-[#E8E0D5]/70">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-center sm:justify-start gap-1.5 text-[11px] text-[#736C64]">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+        <span>100% privado · Guardado solo en este dispositivo, sin cuentas ni nube</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL (FILTRO POR FAMILIA + LÍNEA DE TIEMPO)
+  ========================================================= -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pb-14">
+
+    <!-- Barra de filtro suave por emoción grande -->
+    <section aria-label="Filtrar por emoción" class="mb-6">
+      <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Generado dinámicamente -->
+      </div>
+    </section>
+
+    <!-- Línea de tiempo de recuerdos -->
+    <section id="timeline-container" aria-live="polite" class="space-y-8">
+      <div class="text-center py-16 text-muted text-sm">Abriendo tu álbum...</div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       BOTÓN FLOTANTE EN MÓVIL (+ Nueva emoción)
+  ========================================================= -->
+  <div class="sm:hidden fixed bottom-6 right-5 left-5 z-30 flex justify-center pointer-events-none">
+    <button
+      id="btn-new-mobile"
+      type="button"
+      class="pointer-events-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-sm font-medium shadow-lg shadow-[#2E2A27]/20 hover:bg-[#443E39] active:scale-95 transition-all cursor-pointer"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      Nueva emoción
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: NUEVA EMOCIÓN / EDITAR MEMORIA
+  ========================================================= -->
+  <div
+    id="entry-modal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-[#2E2A27]/40 backdrop-blur-[2px] p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-[#FAF7F2] w-full sm:max-w-xl max-h-[93vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-up border border-[#E8E0D5]">
+
+      <!-- Encabezado del modal -->
+      <div class="px-5 sm:px-6 py-4 bg-white border-b border-[#E8E0D5] flex items-center justify-between shrink-0">
+        <div>
+          <h2 id="modal-title" class="text-base sm:text-lg font-semibold text-ink">¿Cómo te sientes ahora?</h2>
+          <p id="modal-subtitle" class="text-xs text-muted mt-0.5">No hace falta tenerlo todo claro. Puedes cambiarlo después.</p>
+        </div>
+        <button
+          id="btn-close-modal"
+          type="button"
+          aria-label="Cerrar"
+          class="p-2 rounded-full text-muted hover:bg-[#F2ECE3] hover:text-ink transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo desplazable del formulario -->
+      <form id="entry-form" class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
+
+        <!-- PASO 1: Selector progresivo de emociones -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium uppercase tracking-wider text-muted">1. Elige lo que más se acerque</span>
+            <span id="emotion-error" class="hidden text-xs text-[#B54C43] font-medium">Elige una opción para guardar</span>
+          </div>
+
+          <!-- Opción destacada Nivel 0: No sé qué siento -->
+          <div id="emotion-unsure-container"></div>
+
+          <!-- Cuadrícula de las 7 emociones grandes (Nivel 1) + botón "+ Más emociones" -->
+          <div id="emotion-grid" class="grid grid-cols-2 sm:grid-cols-2 gap-2.5"></div>
+
+          <!-- BLOQUE PROGRESIVO OPCIONAL (Nivel 2 -> Nivel 3) -->
+          <div id="progressive-panel" class="hidden bg-white rounded-2xl border border-[#E8E0D5] p-4 space-y-3 animate-fade-up">
+            <!-- Ruta interactiva (breadcrumb) -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="emotion-breadcrumb" class="flex flex-wrap items-center gap-1 text-xs font-medium"></div>
+              <button
+                type="button"
+                id="btn-toggle-progressive"
+                class="text-[11px] text-muted hover:text-ink underline cursor-pointer"
+              >
+                Ocultar matices
+              </button>
+            </div>
+
+            <!-- Contenido colapsable de matices -->
+            <div id="progressive-body" class="space-y-3 pt-1">
+              <p id="progressive-prompt" class="text-xs text-muted">¿Quieres precisar un poco más? (Opcional)</p>
+
+              <!-- Chips de Nivel 2 -->
+              <div id="level2-chips" class="flex flex-wrap gap-2"></div>
+
+              <!-- Chips de Nivel 3 (aparecen al elegir Nivel 2) -->
+              <div id="level3-wrap" class="hidden pt-2 border-t border-[#F2ECE3] space-y-2">
+                <p class="text-[11px] text-muted">Matices aún más específicos (opcional):</p>
+                <div id="level3-chips" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTENSIDAD OPCIONAL (1 a 5 puntos suaves) -->
+        <div class="bg-white rounded-2xl p-4 border border-[#E8E0D5]/90">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-xs font-medium text-ink">Intensidad <span class="text-muted font-normal">(opcional)</span></span>
+              <span id="intensity-label" class="ml-2 text-xs text-muted"></span>
+            </div>
+            <button type="button" id="btn-clear-intensity" class="hidden text-[11px] text-muted hover:text-ink underline cursor-pointer">Quitar</button>
+          </div>
+          <div id="intensity-dots" class="flex items-center justify-between gap-2" role="group" aria-label="Intensidad del 1 al 5">
+            <!-- Generado dinámicamente (1 a 5) -->
+          </div>
+          <div class="flex justify-between text-[10px] text-muted mt-1.5 px-1">
+            <span>Muy suave</span>
+            <span>Muy intensa</span>
+          </div>
+        </div>
+
+        <!-- PASO 2: Asociar el momento (todo opcional) -->
+        <div class="space-y-4">
+          <span class="block text-xs font-medium uppercase tracking-wider text-muted">2. Asociar el momento (opcional)</span>
+
+          <!-- Nota libre -->
+          <div class="bg-white rounded-2xl p-4 border border-[#E8E0D5]/90">
+            <label for="entry-note" class="block text-xs font-medium text-ink mb-2">Nota</label>
+            <textarea
+              id="entry-note"
+              rows="3"
+              placeholder="¿Qué estaba pasando o qué notaste en tu cuerpo?"
+              class="w-full bg-[#FAF7F2] rounded-xl p-3 text-sm text-ink placeholder:text-[#9A938A] border border-transparent focus:border-[#D6CFC4] focus:bg-white focus:outline-none resize-none transition-colors"
+            ></textarea>
+          </div>
+
+          <!-- Foto y Audio -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            <!-- Foto opcional con compresión ligera -->
+            <div class="bg-white rounded-2xl p-4 border border-[#E8E0D5]/90 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-ink">Foto del momento</span>
+                <button type="button" id="btn-remove-photo" class="hidden text-xs text-[#B54C43] hover:underline cursor-pointer">Quitar</button>
+              </div>
+
+              <input type="file" id="entry-photo-input" accept="image/*" class="hidden" />
+
+              <button
+                type="button"
+                id="btn-add-photo"
+                class="w-full py-3 px-3 rounded-xl border border-dashed border-[#D6CFC4] bg-[#FAF7F2] hover:bg-[#F2ECE3] text-muted text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+                Subir o tomar foto
+              </button>
+
+              <div id="photo-preview-wrap" class="hidden mt-2 rounded-xl overflow-hidden border border-[#E8E0D5]">
+                <img id="photo-preview-img" src="" alt="Vista previa" class="w-full h-36 object-cover" />
+              </div>
+            </div>
+
+            <!-- Nota de voz (MediaRecorder) -->
+            <div class="bg-white rounded-2xl p-4 border border-[#E8E0D5]/90 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-ink">Nota de voz</span>
+                <div id="audio-actions" class="hidden flex items-center gap-2.5">
+                  <button type="button" id="btn-rerecord-audio" class="text-xs text-muted hover:text-ink underline cursor-pointer">Regrabar</button>
+                  <button type="button" id="btn-remove-audio" class="text-xs text-[#B54C43] hover:underline cursor-pointer">Quitar</button>
+                </div>
+              </div>
+
+              <div id="audio-recorder-controls">
+                <button
+                  type="button"
+                  id="btn-record-audio"
+                  class="w-full py-3 px-3 rounded-xl border border-dashed border-[#D6CFC4] bg-[#FAF7F2] hover:bg-[#F2ECE3] text-muted text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                  </svg>
+                  Grabar voz
+                </button>
+
+                <div id="recording-active-box" class="hidden flex items-center justify-between bg-[#FDF3F2] border border-[#F0D1CE] rounded-xl px-3 py-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#C95B4E] recording-dot"></span>
+                    <span id="recording-timer" class="text-xs font-medium text-[#8C3B32] tabular-nums">00:00</span>
+                  </div>
+                  <button
+                    type="button"
+                    id="btn-stop-audio"
+                    class="px-3 py-1 rounded-lg bg-[#C95B4E] text-white text-xs font-medium hover:bg-[#B24A3E] transition-colors cursor-pointer"
+                  >
+                    Detener
+                  </button>
+                </div>
+              </div>
+
+              <div id="audio-preview-wrap" class="hidden mt-1">
+                <audio id="audio-preview-player" controls class="w-full"></audio>
+              </div>
+
+              <p id="audio-error-msg" class="hidden text-[11px] text-[#B54C43] mt-2 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Fecha y hora -->
+          <div class="bg-white rounded-2xl px-4 py-3 border border-[#E8E0D5]/90 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-muted">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="entry-time-display">Ahora</span>
+            </div>
+            <button type="button" id="btn-toggle-time" class="text-xs text-[#6B635B] hover:text-ink underline cursor-pointer">
+              Ajustar hora
+            </button>
+            <div id="custom-time-wrap" class="hidden w-full pt-2">
+              <input
+                type="datetime-local"
+                id="entry-datetime-input"
+                class="w-full bg-[#FAF7F2] border border-[#E8E0D5] rounded-xl px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:border-[#C5BCB0]"
+              />
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Pie del modal -->
+      <div class="px-5 sm:px-6 py-4 bg-white border-t border-[#E8E0D5] flex items-center justify-between gap-3 shrink-0">
+        <button
+          type="button"
+          id="btn-cancel-form"
+          class="px-4 py-2.5 rounded-full text-xs sm:text-sm text-muted hover:bg-[#F2ECE3] hover:text-ink transition-colors cursor-pointer"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          form="entry-form"
+          id="btn-save-entry"
+          class="flex-1 sm:flex-none px-6 py-3 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-sm font-medium shadow-sm hover:bg-[#443E39] active:scale-[0.98] transition-all cursor-pointer"
+        >
+          Guardar en mi álbum
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: CATÁLOGO COMPLETO ("+ Más emociones")
+  ========================================================= -->
+  <div
+    id="catalog-modal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#2E2A27]/45 backdrop-blur-[2px] p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="catalog-title"
+  >
+    <div class="bg-[#FAF7F2] w-full sm:max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-up border border-[#E8E0D5]">
+
+      <!-- Encabezado del catálogo -->
+      <div class="px-5 sm:px-6 py-4 bg-white border-b border-[#E8E0D5] shrink-0 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="catalog-title" class="text-base sm:text-lg font-semibold text-ink">Explorar más emociones</h2>
+            <p class="text-xs text-muted mt-0.5">Busca una palabra o navega por familias para encontrar la que resuene contigo.</p>
+          </div>
+          <button
+            id="btn-close-catalog"
+            type="button"
+            aria-label="Cerrar catálogo"
+            class="p-2 rounded-full text-muted hover:bg-[#F2ECE3] hover:text-ink transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Buscador instantáneo (ignora acentos) -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            type="text"
+            id="catalog-search"
+            placeholder="Buscar emoción (ej. melancolía, agobio, alivio, vacío...)"
+            autocomplete="off"
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-ink placeholder:text-[#9A938A] focus:outline-none focus:border-[#B8AEA2] focus:bg-white transition-colors"
+          />
+          <button
+            type="button"
+            id="btn-clear-search"
+            aria-label="Limpiar búsqueda"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Pestañas de familias (ocultas mientras se busca texto) -->
+        <div id="catalog-family-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Contenido del catálogo (resultados de búsqueda o árbol de la familia activa) -->
+      <div id="catalog-body" class="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-4">
+        <!-- Generado dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: VISTA DE DETALLE DE UN RECUERDO
+  ========================================================= -->
+  <div
+    id="detail-modal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-[#2E2A27]/40 backdrop-blur-[2px] p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detail-emotion-title"
+  >
+    <div class="bg-[#FAF7F2] w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-up border border-[#E8E0D5]">
+      <!-- Barra superior de color de la emoción -->
+      <div id="detail-color-bar" class="h-2 w-full shrink-0"></div>
+
+      <!-- Encabezado -->
+      <div class="px-5 sm:px-6 py-4 bg-white border-b border-[#E8E0D5] flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div id="detail-emotion-title" class="text-lg font-semibold text-ink"></div>
+          <div id="detail-emotion-path" class="text-xs text-muted mt-0.5"></div>
+          <div id="detail-datetime" class="text-[11px] text-muted mt-1.5"></div>
+        </div>
+        <button
+          id="btn-close-detail"
+          type="button"
+          aria-label="Cerrar detalle"
+          class="p-2 rounded-full text-muted hover:bg-[#F2ECE3] hover:text-ink transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Contenido del recuerdo -->
+      <div id="detail-body" class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <!-- Acciones del recuerdo -->
+      <div class="px-5 sm:px-6 py-4 bg-white border-t border-[#E8E0D5] flex items-center justify-between gap-3 shrink-0">
+        <button
+          type="button"
+          id="btn-detail-delete"
+          class="px-3.5 py-2.5 rounded-full text-xs sm:text-sm text-[#B54C43] hover:bg-[#FDF3F2] transition-colors cursor-pointer"
+        >
+          Eliminar
+        </button>
+        <button
+          type="button"
+          id="btn-detail-edit"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-xs sm:text-sm font-medium hover:bg-[#443E39] transition-colors cursor-pointer"
+        >
+          Precisar o cambiar emoción
+        </button>
+      </div>
+
+      <!-- Confirmación suave de borrado -->
+      <div id="detail-delete-confirm" class="hidden px-5 sm:px-6 py-3.5 bg-[#FDF3F2] border-t border-[#F0D1CE] flex items-center justify-between gap-3 shrink-0">
+        <span class="text-xs sm:text-sm text-[#8C3B32]">¿Seguro que quieres borrar este recuerdo?</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-detail-cancel-del" class="px-3 py-1.5 rounded-full text-xs font-medium text-ink bg-white border border-[#E8E0D5] hover:bg-[#FAF7F2] cursor-pointer">Cancelar</button>
+          <button type="button" id="btn-detail-confirm-del" class="px-3.5 py-1.5 rounded-full text-xs font-medium text-white bg-[#C95B4E] hover:bg-[#B24A3E] cursor-pointer">Sí, borrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LIGHTBOX PARA AMPLIAR FOTOS
+  ========================================================= -->
+  <div
+    id="photo-lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2E2A27]/88 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Foto ampliada"
+  >
+    <button
+      id="btn-close-lightbox"
+      type="button"
+      aria-label="Cerrar imagen"
+      class="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <img id="lightbox-img" src="" alt="Recuerdo fotográfico ampliado" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- =========================================================
+       TOAST DE CONFIRMACIÓN SUTIL
+  ========================================================= -->
+  <div
+    id="toast"
+    class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN
+  ========================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. CATÁLOGO COMPLETO DE EMOCIONES EN 3 NIVELES
+         Nivel 0 ("No sé qué siento") + 7 familias (Nivel 1 -> 2 -> 3)
+      --------------------------------------------------------- */
+      const UNSURE_EMOTION = {
+        id: 'no-se',
+        name: 'No sé qué siento',
+        hint: 'Algo se mueve en mí, pero aún no tiene nombre',
+        color: '#8A817C',
+        level: 0,
+        familyId: 'no-se',
+        children: []
+      };
+
+      const EMOTION_FAMILIES = [
+        {
+          id: 'miedo',
+          name: 'Miedo',
+          hint: 'Tensión, alerta o deseo de protegerme',
+          color: '#4F7D84',
+          children: [
+            { name: 'Envidia', children: ['Comparación', 'Recelo'] },
+            { name: 'Susto', children: ['Espanto', 'Terror'] },
+            { name: 'Ansiedad', children: ['Preocupación', 'Agobio'] },
+            { name: 'Inseguridad', children: ['Inferior', 'Insuficiente'] },
+            { name: 'Sumisión', children: ['Insignificante', 'Inútil'] },
+            { name: 'Rechazo', children: ['Alienación', 'Marginación'] },
+            { name: 'Humillación', children: ['Ridículo', 'Desprecio'] }
+          ]
+        },
+        {
+          id: 'sorpresa',
+          name: 'Sorpresa',
+          hint: 'Algo inesperado que me sacude o detiene',
+          color: '#D97C43',
+          children: [
+            { name: 'Sorprendido/a', children: ['Conmoción', 'Alucinar'] },
+            { name: 'Confusión', children: ['Desilusión', 'Perplejidad'] },
+            { name: 'Asombro', children: ['Estupefacción', 'Impresión'] },
+            { name: 'Entusiasmo', children: ['Entusiasta', 'Enérgico/a'] }
+          ]
+        },
+        {
+          id: 'alegria',
+          name: 'Alegría',
+          hint: 'Ligereza, calor o impulso positivo',
+          color: '#C28D2C',
+          children: [
+            { name: 'Optimismo', children: ['Bromista', 'Juguetón/a'] },
+            { name: 'Poder', children: ['Provocación', 'Valentía'] },
+            { name: 'Orgullo', children: ['Presuntuoso/a', 'Importante'] },
+            { name: 'Creatividad', children: ['Inspiración', 'Ingenio'] },
+            { name: 'Ilusión', children: ['Esperanza', 'Expectación'] },
+            { name: 'Interés', children: ['Entretenimiento', 'Curiosidad'] },
+            { name: 'Euforia', children: ['Liberación', 'Exaltación'] }
+          ]
+        },
+        {
+          id: 'calma',
+          name: 'Calma',
+          hint: 'Respiro, pausa o sensación de sostén',
+          color: '#5B8A85',
+          children: [
+            { name: 'Concentración', children: ['Contemplación', 'Atención plena'] },
+            { name: 'Tranquilidad', children: ['Relajación', 'Serenidad'] },
+            { name: 'Seguridad', children: ['Aceptación', 'Respeto'] },
+            { name: 'Agradecimiento', children: ['Compasión', 'Autocompasión'] },
+            { name: 'Plenitud', children: ['Satisfacción', 'Placidez'] },
+            { name: 'Pacífico/a', children: ['Dulzura', 'Comprensión'] },
+            { name: 'Conexión', children: ['Armonía', 'Fluir'] },
+            { name: 'Paz interior', children: ['Equilibrio', 'Dicha'] }
+          ]
+        },
+        {
+          id: 'tristeza',
+          name: 'Tristeza',
+          hint: 'Peso en el pecho, cansancio o ausencia',
+          color: '#A66A75',
+          children: [
+            { name: 'Apatía', children: ['Indiferente', 'Aburrimiento'] },
+            { name: 'Pena', children: ['Abatimiento', 'Desamparo'] },
+            { name: 'Decaimiento', children: ['Vacío', 'Melancolía'] },
+            { name: 'Desesperación', children: ['Vulnerable', 'Desvalido/a'] },
+            { name: 'Abandono', children: ['Victimizado/a', 'Ignorado/a'] },
+            { name: 'Culpable', children: ['Vergüenza', 'Arrepentimiento'] }
+          ]
+        },
+        {
+          id: 'asco',
+          name: 'Asco',
+          hint: 'Rechazo, incomodidad o ganas de alejarme',
+          color: '#8B964C',
+          children: [
+            { name: 'Abstinencia', children: ['Vacilante', 'Aversión'] },
+            { name: 'Horrible', children: ['Odioso/a', 'Asco'] },
+            { name: 'Decepción', children: ['Engañado/a', 'Repugnante'] },
+            { name: 'Disconforme', children: ['Reacio/a', 'Moralista'] }
+          ]
+        },
+        {
+          id: 'ira',
+          name: 'Ira',
+          hint: 'Calor, presión o sensación de límite cruzado',
+          color: '#9E4F58',
+          children: [
+            { name: 'Crítico/a', children: ['Sarcasmo', 'Escepticismo'] },
+            { name: 'Distante', children: ['Desconfianza', 'Suspicacia'] },
+            { name: 'Frustración', children: ['Irritación', 'Impaciencia'] },
+            { name: 'Agresividad', children: ['Hostil', 'Provocación'] },
+            { name: 'Locura', children: ['Furia', 'Rabia'] },
+            { name: 'Odio', children: ['Resentimiento', 'Traición'] },
+            { name: 'Amenazado/a', children: ['Atascado/a', 'Celos'] },
+            { name: 'Herido/a', children: ['Destrozo', 'Devastación'] }
+          ]
+        }
+      ];
+
+      // Índice plano de todas las emociones para búsqueda instantánea y resolución rápida
+      const FAMILY_MAP = { 'no-se': UNSURE_EMOTION };
+      const ALL_SEARCHABLE_EMOTIONS = [];
+
+      function normalizeText(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      // Construir índice de búsqueda
+      ALL_SEARCHABLE_EMOTIONS.push({
+        name: UNSURE_EMOTION.name,
+        norm: normalizeText(UNSURE_EMOTION.name),
+        familyId: 'no-se',
+        level1: UNSURE_EMOTION.name,
+        level2: null,
+        level3: null,
+        color: UNSURE_EMOTION.color,
+        pathText: ''
+      });
+
+      EMOTION_FAMILIES.forEach(fam => {
+        FAMILY_MAP[fam.id] = fam;
+        ALL_SEARCHABLE_EMOTIONS.push({
+          name: fam.name,
+          norm: normalizeText(fam.name),
+          familyId: fam.id,
+          level1: fam.name,
+          level2: null,
+          level3: null,
+          color: fam.color,
+          pathText: 'Emoción principal'
+        });
+
+        fam.children.forEach(l2 => {
+          ALL_SEARCHABLE_EMOTIONS.push({
+            name: l2.name,
+            norm: normalizeText(l2.name),
+            familyId: fam.id,
+            level1: fam.name,
+            level2: l2.name,
+            level3: null,
+            color: fam.color,
+            pathText: fam.name
+          });
+
+          l2.children.forEach(l3Name => {
+            ALL_SEARCHABLE_EMOTIONS.push({
+              name: l3Name,
+              norm: normalizeText(l3Name),
+              familyId: fam.id,
+              level1: fam.name,
+              level2: l2.name,
+              level3: l3Name,
+              color: fam.color,
+              pathText: `${fam.name} › ${l2.name}`
+            });
+          });
+        });
+      });
+
+      const INTENSITY_LABELS = {
+        1: 'Muy suave',
+        2: 'Suave',
+        3: 'Moderada',
+        4: 'Intensa',
+        5: 'Muy intensa'
+      };
+
+      // Utilidad para generar tintes suaves desde un hex
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /* ---------------------------------------------------------
+         2. CAPA DE ALMACENAMIENTO LOCAL (IndexedDB)
+      --------------------------------------------------------- */
+      const DB_NAME = 'AlbumSentimientosDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'memorias';
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              store.createIndex('timestamp', 'timestamp', { unique: false });
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async function getAllEntries() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = (req.result || []).map(migrateLegacyEntry).sort((a, b) => b.timestamp - a.timestamp);
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      // Compatibilidad con registros guardados antes de la rueda de 3 niveles
+      function migrateLegacyEntry(entry) {
+        if (entry.familyId && entry.emotionName) return entry;
+        const legacyMap = {
+          'no-se': { familyId: 'no-se', level1: 'No sé qué siento', level2: null, level3: null },
+          'tristeza': { familyId: 'tristeza', level1: 'Tristeza', level2: null, level3: null },
+          'nostalgia': { familyId: 'tristeza', level1: 'Tristeza', level2: 'Decaimiento', level3: 'Melancolía' },
+          'vacio': { familyId: 'tristeza', level1: 'Tristeza', level2: 'Decaimiento', level3: 'Vacío' },
+          'ansiedad': { familyId: 'miedo', level1: 'Miedo', level2: 'Ansiedad', level3: null },
+          'agobio': { familyId: 'miedo', level1: 'Miedo', level2: 'Ansiedad', level3: 'Agobio' },
+          'enojo': { familyId: 'ira', level1: 'Ira', level2: null, level3: null },
+          'cansancio': { familyId: 'tristeza', level1: 'Tristeza', level2: 'Decaimiento', level3: null },
+          'calma': { familyId: 'calma', level1: 'Calma', level2: null, level3: null },
+          'alivio': { familyId: 'calma', level1: 'Calma', level2: 'Tranquilidad', level3: 'Serenidad' },
+          'ternura': { familyId: 'calma', level1: 'Calma', level2: 'Pacífico/a', level3: 'Dulzura' },
+          'esperanza': { familyId: 'alegria', level1: 'Alegría', level2: 'Ilusión', level3: 'Esperanza' }
+        };
+        const mapped = legacyMap[entry.emotionId] || legacyMap['no-se'];
+        const intensityNum = entry.intensity === 'suave' ? 2 : entry.intensity === 'media' ? 3 : entry.intensity === 'intensa' ? 5 : (typeof entry.intensity === 'number' ? entry.intensity : null);
+        return {
+          ...entry,
+          familyId: mapped.familyId,
+          level1: mapped.level1,
+          level2: mapped.level2,
+          level3: mapped.level3,
+          emotionName: mapped.level3 || mapped.level2 || mapped.level1,
+          intensity: intensityNum
+        };
+      }
+
+      async function saveEntryToDB(entry) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(entry);
+          req.onsuccess = () => resolve(entry);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deleteEntryFromDB(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      /* ---------------------------------------------------------
+         3. ESTADO DE LA APLICACIÓN
+      --------------------------------------------------------- */
+      let allEntries = [];
+      let activeFilter = 'all';
+      let activeTimelineURLs = [];
+      let activeDetailURLs = [];
+
+      // Estado del formulario/modal de creación o edición
+      let editingId = null;
+      let selFamilyId = null;
+      let selLevel2 = null;
+      let selLevel3 = null;
+      let progressiveOpen = true;
+      let selIntensity = null;
+      let currentPhotoBlob = null;
+      let currentPhotoPreviewURL = null;
+      let currentAudioBlob = null;
+      let currentAudioPreviewURL = null;
+      let customTimestamp = null;
+
+      // Estado del catálogo "+ Más emociones"
+      let activeCatalogFamilyId = 'tristeza';
+
+      // Estado del detalle actual
+      let currentDetailEntry = null;
+
+      // Grabador de voz
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let recordingInterval = null;
+      let recordingSeconds = 0;
+
+      /* ---------------------------------------------------------
+         4. REFERENCIAS AL DOM
+      --------------------------------------------------------- */
+      const els = {
+        btnNewDesktop: document.getElementById('btn-new-desktop'),
+        btnNewMobile: document.getElementById('btn-new-mobile'),
+        filterChips: document.getElementById('filter-chips'),
+        timeline: document.getElementById('timeline-container'),
+
+        // Modal Formulario
+        modal: document.getElementById('entry-modal'),
+        modalTitle: document.getElementById('modal-title'),
+        btnCloseModal: document.getElementById('btn-close-modal'),
+        btnCancelForm: document.getElementById('btn-cancel-form'),
+        form: document.getElementById('entry-form'),
+        unsureContainer: document.getElementById('emotion-unsure-container'),
+        emotionGrid: document.getElementById('emotion-grid'),
+        emotionError: document.getElementById('emotion-error'),
+
+        progressivePanel: document.getElementById('progressive-panel'),
+        emotionBreadcrumb: document.getElementById('emotion-breadcrumb'),
+        btnToggleProgressive: document.getElementById('btn-toggle-progressive'),
+        progressiveBody: document.getElementById('progressive-body'),
+        level2Chips: document.getElementById('level2-chips'),
+        level3Wrap: document.getElementById('level3-wrap'),
+        level3Chips: document.getElementById('level3-chips'),
+
+        intensityDots: document.getElementById('intensity-dots'),
+        intensityLabel: document.getElementById('intensity-label'),
+        btnClearIntensity: document.getElementById('btn-clear-intensity'),
+
+        noteInput: document.getElementById('entry-note'),
+
+        photoInput: document.getElementById('entry-photo-input'),
+        btnAddPhoto: document.getElementById('btn-add-photo'),
+        btnRemovePhoto: document.getElementById('btn-remove-photo'),
+        photoPreviewWrap: document.getElementById('photo-preview-wrap'),
+        photoPreviewImg: document.getElementById('photo-preview-img'),
+
+        btnRecordAudio: document.getElementById('btn-record-audio'),
+        recordingActiveBox: document.getElementById('recording-active-box'),
+        recordingTimer: document.getElementById('recording-timer'),
+        btnStopAudio: document.getElementById('btn-stop-audio'),
+        audioPreviewWrap: document.getElementById('audio-preview-wrap'),
+        audioPreviewPlayer: document.getElementById('audio-preview-player'),
+        audioActions: document.getElementById('audio-actions'),
+        btnRerecordAudio: document.getElementById('btn-rerecord-audio'),
+        btnRemoveAudio: document.getElementById('btn-remove-audio'),
+        audioErrorMsg: document.getElementById('audio-error-msg'),
+
+        timeDisplay: document.getElementById('entry-time-display'),
+        btnToggleTime: document.getElementById('btn-toggle-time'),
+        customTimeWrap: document.getElementById('custom-time-wrap'),
+        datetimeInput: document.getElementById('entry-datetime-input'),
+        btnSave: document.getElementById('btn-save-entry'),
+
+        // Modal Catálogo "+ Más emociones"
+        catalogModal: document.getElementById('catalog-modal'),
+        btnCloseCatalog: document.getElementById('btn-close-catalog'),
+        catalogSearch: document.getElementById('catalog-search'),
+        btnClearSearch: document.getElementById('btn-clear-search'),
+        catalogFamilyTabs: document.getElementById('catalog-family-tabs'),
+        catalogBody: document.getElementById('catalog-body'),
+
+        // Modal Detalle
+        detailModal: document.getElementById('detail-modal'),
+        detailColorBar: document.getElementById('detail-color-bar'),
+        detailEmotionTitle: document.getElementById('detail-emotion-title'),
+        detailEmotionPath: document.getElementById('detail-emotion-path'),
+        detailDatetime: document.getElementById('detail-datetime'),
+        detailBody: document.getElementById('detail-body'),
+        btnCloseDetail: document.getElementById('btn-close-detail'),
+        btnDetailEdit: document.getElementById('btn-detail-edit'),
+        btnDetailDelete: document.getElementById('btn-detail-delete'),
+        detailDeleteConfirm: document.getElementById('detail-delete-confirm'),
+        btnDetailCancelDel: document.getElementById('btn-detail-cancel-del'),
+        btnDetailConfirmDel: document.getElementById('btn-detail-confirm-del'),
+
+        // Lightbox & Toast
+        lightbox: document.getElementById('photo-lightbox'),
+        lightboxImg: document.getElementById('lightbox-img'),
+        btnCloseLightbox: document.getElementById('btn-close-lightbox'),
+        toast: document.getElementById('toast')
+      };
+
+      /* ---------------------------------------------------------
+         5. UTILIDADES
+      --------------------------------------------------------- */
+      function formatTime(ts) {
+        return new Date(ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function getDateGroupLabel(ts) {
+        const d = new Date(ts);
+        const now = new Date();
+        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startYesterday = startToday - 86400000;
+        const startEntry = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+        if (startEntry === startToday) return 'Hoy';
+        if (startEntry === startYesterday) return 'Ayer';
+
+        const str = d.toLocaleDateString('es-MX', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+        });
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function toDatetimeLocalValue(ts) {
+        const d = new Date(ts);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function formatSeconds(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.remove('opacity-0', 'translate-y-2');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'translate-y-2');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // Compresión ligera de imagen en canvas para mantener IndexedDB ágil
+      function compressImage(file, maxDim = 1280, quality = 0.8) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            let { width, height } = img;
+            if (width <= maxDim && height <= maxDim && file.size < 450000) {
+              resolve(file);
+              return;
+            }
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(file);
+          };
+          img.src = url;
+        });
+      }
+
+      function getEntryPathSubtitle(entry) {
+        if (entry.level3 && entry.level2 && entry.level1) return `${entry.level1} › ${entry.level2}`;
+        if (entry.level2 && entry.level1) return entry.level1;
+        return '';
+      }
+
+      function renderIntensityDotsHTML(level, color) {
+        if (!level) return '';
+        let dots = '';
+        for (let i = 1; i <= 5; i++) {
+          dots += `<span class="w-1.5 h-1.5 rounded-full" style="background-color:${i <= level ? color : '#E8E0D5'}"></span>`;
+        }
+        return `<span class="inline-flex items-center gap-1" title="Intensidad: ${INTENSITY_LABELS[level] || level}">${dots}</span>`;
+      }
+
+      /* ---------------------------------------------------------
+         6. FILTROS Y LÍNEA DE TIEMPO
+      --------------------------------------------------------- */
+      const FILTER_ORDER = ['no-se', 'alegria', 'calma', 'tristeza', 'miedo', 'ira', 'sorpresa', 'asco'];
+
+      function renderFilterChips() {
+        const counts = {};
+        allEntries.forEach(e => {
+          counts[e.familyId] = (counts[e.familyId] || 0) + 1;
+        });
+
+        let html = `
+          <button
+            type="button"
+            data-filter="all"
+            class="filter-chip shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+              activeFilter === 'all'
+                ? 'bg-[#2E2A27] text-[#FAF7F2] shadow-sm'
+                : 'bg-white text-muted border border-[#E8E0D5] hover:bg-[#F2ECE3]'
+            }"
+          >
+            Todas${allEntries.length ? ` (${allEntries.length})` : ''}
+          </button>
+        `;
+
+        FILTER_ORDER.forEach(fid => {
+          const fam = FAMILY_MAP[fid];
+          const count = counts[fid] || 0;
+          const isActive = activeFilter === fid;
+          html += `
+            <button
+              type="button"
+              data-filter="${fid}"
+              style="${isActive ? `background-color:${hexToRgba(fam.color, 0.14)}; border-color:${fam.color}; color:${fam.color};` : ''}"
+              class="filter-chip shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all flex items-center gap-1.5 cursor-pointer ${
+                isActive ? 'shadow-sm' : 'bg-white text-muted border-[#E8E0D5] hover:bg-[#F2ECE3]'
+              }"
+            >
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${fam.color}"></span>
+              <span>${fam.name}</span>
+              ${count > 0 ? `<span class="opacity-70 text-[11px]">${count}</span>` : ''}
+            </button>
+          `;
+        });
+
+        els.filterChips.innerHTML = html;
+        els.filterChips.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter;
+            renderFilterChips();
+            renderTimeline();
+          });
+        });
+      }
+
+      function revokeTimelineURLs() {
+        activeTimelineURLs.forEach(u => URL.revokeObjectURL(u));
+        activeTimelineURLs = [];
+      }
+
+      function renderTimeline() {
+        revokeTimelineURLs();
+
+        const filtered = activeFilter === 'all'
+          ? allEntries
+          : allEntries.filter(e => e.familyId === activeFilter);
+
+        if (filtered.length === 0) {
+          if (allEntries.length === 0) {
+            els.timeline.innerHTML = `
+              <div class="bg-white rounded-3xl border border-[#E8E0D5] p-8 sm:p-12 text-center shadow-sm animate-fade-up">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-[#F2ECE3] text-[#8A817C] flex items-center justify-center">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                  </svg>
+                </div>
+                <h2 class="text-base sm:text-lg font-semibold text-ink mb-2">Tu álbum está listo para acompañarte</h2>
+                <p class="text-sm text-muted max-w-md mx-auto leading-relaxed mb-6">
+                  Aquí puedes guardar cómo te sientes en cualquier momento del día. No hace falta tenerlo todo claro: elegir una emoción grande —o incluso “No sé qué siento”— ya es un buen primer paso.
+                </p>
+                <button
+                  type="button"
+                  id="btn-empty-new"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-sm font-medium hover:bg-[#443E39] transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                  Guardar mi primera emoción
+                </button>
+              </div>
+            `;
+            document.getElementById('btn-empty-new')?.addEventListener('click', () => openEntryModal());
+          } else {
+            const fam = FAMILY_MAP[activeFilter];
+            els.timeline.innerHTML = `
+              <div class="bg-white rounded-3xl border border-[#E8E0D5] p-8 text-center animate-fade-up">
+                <p class="text-sm text-muted">Aún no tienes recuerdos guardados en <strong class="text-ink font-medium">${fam ? fam.name : 'este filtro'}</strong>.</p>
+                <button type="button" id="btn-reset-filter" class="mt-4 text-xs font-medium text-ink underline cursor-pointer">Ver todos mis recuerdos</button>
+              </div>
+            `;
+            document.getElementById('btn-reset-filter')?.addEventListener('click', () => {
+              activeFilter = 'all';
+              renderFilterChips();
+              renderTimeline();
+            });
+          }
+          return;
+        }
+
+        // Agrupar por día
+        const groups = new Map();
+        filtered.forEach(entry => {
+          const label = getDateGroupLabel(entry.timestamp);
+          if (!groups.has(label)) groups.set(label, []);
+          groups.get(label).push(entry);
+        });
+
+        els.timeline.innerHTML = '';
+
+        groups.forEach((entries, dateLabel) => {
+          const groupEl = document.createElement('div');
+          groupEl.className = 'space-y-3.5 animate-fade-up';
+
+          const heading = document.createElement('h3');
+          heading.className = 'text-xs font-semibold uppercase tracking-wider text-muted pl-1';
+          heading.textContent = dateLabel;
+          groupEl.appendChild(heading);
+
+          const listEl = document.createElement('div');
+          listEl.className = 'space-y-3.5';
+
+          entries.forEach(entry => {
+            const fam = FAMILY_MAP[entry.familyId] || UNSURE_EMOTION;
+            const pathSub = getEntryPathSubtitle(entry);
+
+            let photoHTML = '';
+            if (entry.photoBlob) {
+              const pUrl = URL.createObjectURL(entry.photoBlob);
+              activeTimelineURLs.push(pUrl);
+              photoHTML = `
+                <div class="mt-3">
+                  <img src="${pUrl}" alt="Foto del recuerdo" class="w-full max-h-56 object-cover rounded-2xl border border-[#E8E0D5]/80" />
+                </div>
+              `;
+            }
+
+            let audioHTML = '';
+            if (entry.audioBlob) {
+              const aUrl = URL.createObjectURL(entry.audioBlob);
+              activeTimelineURLs.push(aUrl);
+              audioHTML = `
+                <div class="mt-3 bg-[#FAF7F2] rounded-2xl p-2 border border-[#E8E0D5]/80" data-stop-card="true">
+                  <audio controls src="${aUrl}" class="w-full"></audio>
+                </div>
+              `;
+            }
+
+            const noteSnippet = entry.note
+              ? `<p class="mt-2.5 text-sm text-ink leading-relaxed line-clamp-3 whitespace-pre-wrap">${escapeHTML(entry.note)}</p>`
+              : '';
+
+            const card = document.createElement('article');
+            card.className = 'bg-white rounded-3xl border border-[#E8E0D5] shadow-[0_2px_10px_rgba(46,42,39,0.03)] overflow-hidden transition-all hover:border-[#CFC5B8] cursor-pointer';
+            card.innerHTML = `
+              <div class="flex">
+                <div class="w-1.5 shrink-0" style="background-color:${fam.color};"></div>
+                <div class="flex-1 p-4 sm:p-5">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span
+                          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-medium border"
+                          style="background-color:${hexToRgba(fam.color, 0.12)}; border-color:${hexToRgba(fam.color, 0.35)}; color:${fam.color};"
+                        >
+                          <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${fam.color};"></span>
+                          ${escapeHTML(entry.emotionName)}
+                        </span>
+                        ${renderIntensityDotsHTML(entry.intensity, fam.color)}
+                      </div>
+                      ${pathSub ? `<div class="text-[11px] text-muted mt-1 pl-1">${escapeHTML(pathSub)}</div>` : ''}
+                    </div>
+                    <time class="text-xs text-muted tabular-nums shrink-0 pt-1">${formatTime(entry.timestamp)}</time>
+                  </div>
+                  ${noteSnippet}
+                  ${photoHTML}
+                  ${audioHTML}
+                </div>
+              </div>
+            `;
+
+            // Abrir vista de detalle al tocar la tarjeta (sin interferir con el reproductor de audio)
+            card.addEventListener('click', (e) => {
+              if (e.target.closest('[data-stop-card="true"]')) return;
+              openDetailModal(entry);
+            });
+
+            listEl.appendChild(card);
+          });
+
+          groupEl.appendChild(listEl);
+          els.timeline.appendChild(groupEl);
+        });
+      }
+
+      /* ---------------------------------------------------------
+         7. SELECTOR PROGRESIVO DE EMOCIONES (NIVEL 0, 1, 2, 3)
+      --------------------------------------------------------- */
+      function renderInitialEmotionSelector() {
+        // Tarjeta destacada "No sé qué siento"
+        els.unsureContainer.innerHTML = `
+          <button
+            type="button"
+            data-family-id="no-se"
+            class="family-card w-full text-left rounded-2xl border p-3.5 transition-all cursor-pointer flex items-center gap-3 bg-white border-[#E8E0D5] hover:border-[#CFC5B8]"
+          >
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color:${hexToRgba(UNSURE_EMOTION.color, 0.14)}; color:${UNSURE_EMOTION.color};">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-ink leading-tight">${UNSURE_EMOTION.name}</div>
+              <div class="text-[11px] text-muted mt-0.5">${UNSURE_EMOTION.hint}</div>
+            </div>
+          </button>
+        `;
+
+        // 7 Emociones grandes + botón "+ Más emociones" (8 celdas simétricas en cuadrícula de 2)
+        const cardsHTML = EMOTION_FAMILIES.map(fam => `
+          <button
+            type="button"
+            data-family-id="${fam.id}"
+            class="family-card w-full text-left rounded-2xl border p-3 transition-all cursor-pointer flex flex-col gap-1 bg-white border-[#E8E0D5] hover:border-[#CFC5B8]"
+          >
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${fam.color};"></span>
+              <span class="text-sm font-medium text-ink leading-tight">${fam.name}</span>
+            </div>
+            <span class="text-[11px] text-muted leading-snug">${fam.hint}</span>
+          </button>
+        `).join('');
+
+        const moreBtnHTML = `
+          <button
+            type="button"
+            id="btn-open-catalog"
+            class="w-full text-left rounded-2xl border border-dashed border-[#C9BFB2] p-3 transition-all cursor-pointer flex flex-col justify-center gap-1 bg-[#F2ECE3]/60 hover:bg-[#F2ECE3]"
+          >
+            <div class="flex items-center gap-1.5 text-sm font-medium text-ink">
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Más emociones</span>
+            </div>
+            <span class="text-[11px] text-muted leading-snug">Explorar o buscar (+120)</span>
+          </button>
+        `;
+
+        els.emotionGrid.innerHTML = cardsHTML + moreBtnHTML;
+
+        // Eventos de las tarjetas de familia
+        document.querySelectorAll('.family-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fid = btn.dataset.familyId;
+            selFamilyId = fid;
+            selLevel2 = null;
+            selLevel3 = null;
+            progressiveOpen = true;
+            els.emotionError.classList.add('hidden');
+            updateEmotionSelectorUI();
+          });
+        });
+
+        // Evento botón "+ Más emociones"
+        document.getElementById('btn-open-catalog').addEventListener('click', openCatalogModal);
+      }
+
+      function updateEmotionSelectorUI() {
+        // Resaltar tarjeta activa
+        document.querySelectorAll('.family-card').forEach(btn => {
+          const fid = btn.dataset.familyId;
+          const fam = FAMILY_MAP[fid];
+          if (fid === selFamilyId) {
+            btn.style.backgroundColor = hexToRgba(fam.color, 0.12);
+            btn.style.borderColor = fam.color;
+            btn.classList.add('ring-2', 'ring-offset-1');
+            btn.style.setProperty('--tw-ring-color', hexToRgba(fam.color, 0.45));
+          } else {
+            btn.style.backgroundColor = '#FFFFFF';
+            btn.style.borderColor = '#E8E0D5';
+            btn.classList.remove('ring-2', 'ring-offset-1');
+          }
+        });
+
+        // Si no hay familia o es "No sé qué siento", ocultar panel progresivo
+        if (!selFamilyId || selFamilyId === 'no-se') {
+          els.progressivePanel.classList.add('hidden');
+          return;
+        }
+
+        const fam = FAMILY_MAP[selFamilyId];
+        els.progressivePanel.classList.remove('hidden');
+        els.progressivePanel.style.borderColor = hexToRgba(fam.color, 0.4);
+
+        // Breadcrumb interactivo
+        let bcHTML = `
+          <button type="button" data-bc="l1" class="px-2 py-0.5 rounded-full transition-colors cursor-pointer" style="background-color:${hexToRgba(fam.color, 0.14)}; color:${fam.color};">
+            ${fam.name}
+          </button>
+        `;
+        if (selLevel2) {
+          bcHTML += `<span class="text-muted">›</span>
+            <button type="button" data-bc="l2" class="px-2 py-0.5 rounded-full transition-colors cursor-pointer ${selLevel3 ? 'text-muted hover:text-ink bg-[#F2ECE3]' : ''}" style="${!selLevel3 ? `background-color:${hexToRgba(fam.color, 0.18)}; color:${fam.color};` : ''}">
+              ${selLevel2}
+            </button>`;
+        }
+        if (selLevel3) {
+          bcHTML += `<span class="text-muted">›</span>
+            <span class="px-2 py-0.5 rounded-full font-semibold" style="background-color:${fam.color}; color:#FFFFFF;">
+              ${selLevel3}
+            </span>`;
+        }
+        els.emotionBreadcrumb.innerHTML = bcHTML;
+
+        els.emotionBreadcrumb.querySelector('[data-bc="l1"]')?.addEventListener('click', () => {
+          selLevel2 = null;
+          selLevel3 = null;
+          updateEmotionSelectorUI();
+        });
+        els.emotionBreadcrumb.querySelector('[data-bc="l2"]')?.addEventListener('click', () => {
+          selLevel3 = null;
+          updateEmotionSelectorUI();
+        });
+
+        // Mostrar/ocultar cuerpo colapsable
+        els.progressiveBody.classList.toggle('hidden', !progressiveOpen);
+        els.btnToggleProgressive.textContent = progressiveOpen ? 'Ocultar matices' : 'Precisar más';
+
+        // Chips Nivel 2
+        els.level2Chips.innerHTML = fam.children.map(l2 => {
+          const isSel = selLevel2 === l2.name;
+          return `
+            <button
+              type="button"
+              data-l2="${l2.name}"
+              style="${isSel ? `background-color:${fam.color}; border-color:${fam.color}; color:#FFFFFF;` : ''}"
+              class="l2-chip px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                isSel ? 'shadow-sm' : 'bg-[#FAF7F2] text-ink border-[#E8E0D5] hover:bg-[#F2ECE3]'
+              }"
+            >
+              ${l2.name}
+            </button>
+          `;
+        }).join('');
+
+        els.level2Chips.querySelectorAll('.l2-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.l2;
+            if (selLevel2 === name) {
+              selLevel2 = null;
+              selLevel3 = null;
+            } else {
+              selLevel2 = name;
+              selLevel3 = null;
+            }
+            updateEmotionSelectorUI();
+          });
+        });
+
+        // Chips Nivel 3 (si hay Nivel 2 seleccionado)
+        if (selLevel2) {
+          const l2Obj = fam.children.find(c => c.name === selLevel2);
+          if (l2Obj && l2Obj.children.length) {
+            els.level3Wrap.classList.remove('hidden');
+            els.level3Chips.innerHTML = l2Obj.children.map(l3Name => {
+              const isSel = selLevel3 === l3Name;
+              return `
+                <button
+                  type="button"
+                  data-l3="${l3Name}"
+                  style="${isSel ? `background-color:${fam.color}; border-color:${fam.color}; color:#FFFFFF;` : `border-color:${hexToRgba(fam.color, 0.35)}; color:${fam.color};`}"
+                  class="l3-chip px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                    isSel ? 'shadow-sm' : 'bg-white hover:bg-[#FAF7F2]'
+                  }"
+                >
+                  ${l3Name}
+                </button>
+              `;
+            }).join('');
+
+            els.level3Chips.querySelectorAll('.l3-chip').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const name = btn.dataset.l3;
+                selLevel3 = selLevel3 === name ? null : name;
+                updateEmotionSelectorUI();
+              });
+            });
+          } else {
+            els.level3Wrap.classList.add('hidden');
+          }
+        } else {
+          els.level3Wrap.classList.add('hidden');
+        }
+      }
+
+      els.btnToggleProgressive.addEventListener('click', () => {
+        progressiveOpen = !progressiveOpen;
+        updateEmotionSelectorUI();
+      });
+
+      /* ---------------------------------------------------------
+         8. CATÁLOGO COMPLETO ("+ Más emociones")
+      --------------------------------------------------------- */
+      function openCatalogModal() {
+        els.catalogSearch.value = '';
+        els.btnClearSearch.classList.add('hidden');
+        if (selFamilyId && selFamilyId !== 'no-se') {
+          activeCatalogFamilyId = selFamilyId;
+        }
+        renderCatalogTabs();
+        renderCatalogBody();
+        els.catalogModal.classList.remove('hidden');
+        els.catalogModal.classList.add('flex');
+      }
+
+      function closeCatalogModal() {
+        els.catalogModal.classList.add('hidden');
+        els.catalogModal.classList.remove('flex');
+      }
+
+      function selectFromCatalog(familyId, level2, level3) {
+        selFamilyId = familyId;
+        selLevel2 = level2 || null;
+        selLevel3 = level3 || null;
+        progressiveOpen = true;
+        els.emotionError.classList.add('hidden');
+        updateEmotionSelectorUI();
+        closeCatalogModal();
+        els.progressivePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function renderCatalogTabs() {
+        els.catalogFamilyTabs.innerHTML = EMOTION_FAMILIES.map(fam => {
+          const isActive = activeCatalogFamilyId === fam.id;
+          return `
+            <button
+              type="button"
+              data-cat-fam="${fam.id}"
+              style="${isActive ? `background-color:${hexToRgba(fam.color, 0.16)}; border-color:${fam.color}; color:${fam.color};` : ''}"
+              class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5 cursor-pointer ${
+                isActive ? '' : 'bg-white text-muted border-[#E8E0D5] hover:bg-[#F2ECE3]'
+              }"
+            >
+              <span class="w-2 h-2 rounded-full" style="background-color:${fam.color};"></span>
+              ${fam.name}
+            </button>
+          `;
+        }).join('');
+
+        els.catalogFamilyTabs.querySelectorAll('.cat-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCatalogFamilyId = btn.dataset.catFam;
+            renderCatalogTabs();
+            renderCatalogBody();
+          });
+        });
+      }
+
+      function renderCatalogBody() {
+        const q = normalizeText(els.catalogSearch.value.trim());
+        els.btnClearSearch.classList.toggle('hidden', !q);
+        els.catalogFamilyTabs.classList.toggle('hidden', !!q);
+
+        // Modo búsqueda instantánea
+        if (q) {
+          const matches = ALL_SEARCHABLE_EMOTIONS.filter(item =>
+            item.norm.includes(q) || normalizeText(item.pathText).includes(q)
+          );
+
+          if (matches.length === 0) {
+            els.catalogBody.innerHTML = `
+              <div class="text-center py-10 text-sm text-muted">
+                No encontramos "${escapeHTML(els.catalogSearch.value.trim())}". Puedes elegir <strong>No sé qué siento</strong> o la emoción que más se acerque.
+              </div>
+            `;
+            return;
+          }
+
+          els.catalogBody.innerHTML = `
+            <div class="space-y-2">
+              ${matches.map(m => `
+                <button
+                  type="button"
+                  data-pick-fam="${m.familyId}"
+                  data-pick-l2="${m.level2 || ''}"
+                  data-pick-l3="${m.level3 || ''}"
+                  class="cat-pick w-full text-left bg-white hover:bg-[#F2ECE3]/60 border border-[#E8E0D5] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${m.color};"></span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-ink">${m.name}</div>
+                      ${m.pathText ? `<div class="text-[11px] text-muted">${m.pathText}</div>` : ''}
+                    </div>
+                  </div>
+                  <span class="text-xs text-muted shrink-0">Elegir</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          // Modo navegador por familia (Nivel 1 -> Nivel 2 -> Nivel 3)
+          const fam = FAMILY_MAP[activeCatalogFamilyId] || EMOTION_FAMILIES[0];
+          els.catalogBody.innerHTML = `
+            <div class="bg-white rounded-2xl border p-4 flex items-center justify-between gap-3" style="border-color:${hexToRgba(fam.color, 0.4)}; background-color:${hexToRgba(fam.color, 0.06)};">
+              <div>
+                <div class="text-sm font-semibold" style="color:${fam.color};">${fam.name}</div>
+                <div class="text-xs text-muted mt-0.5">${fam.hint}</div>
+              </div>
+              <button
+                type="button"
+                data-pick-fam="${fam.id}"
+                data-pick-l2=""
+                data-pick-l3=""
+                class="cat-pick shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium text-white cursor-pointer"
+                style="background-color:${fam.color};"
+              >
+                Elegir ${fam.name}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${fam.children.map(l2 => `
+                <div class="bg-white rounded-2xl border border-[#E8E0D5] p-3.5 space-y-2.5">
+                  <button
+                    type="button"
+                    data-pick-fam="${fam.id}"
+                    data-pick-l2="${l2.name}"
+                    data-pick-l3=""
+                    class="cat-pick w-full text-left text-sm font-semibold text-ink hover:underline flex items-center justify-between cursor-pointer"
+                  >
+                    <span>${l2.name}</span>
+                    <span class="text-[11px] font-normal text-muted">Elegir</span>
+                  </button>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${l2.children.map(l3 => `
+                      <button
+                        type="button"
+                        data-pick-fam="${fam.id}"
+                        data-pick-l2="${l2.name}"
+                        data-pick-l3="${l3}"
+                        class="cat-pick px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer bg-[#FAF7F2] hover:bg-[#F2ECE3]"
+                        style="border-color:${hexToRgba(fam.color, 0.3)}; color:${fam.color};"
+                      >
+                        ${l3}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        els.catalogBody.querySelectorAll('.cat-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectFromCatalog(
+              btn.dataset.pickFam,
+              btn.dataset.pickL2 || null,
+              btn.dataset.pickL3 || null
+            );
+          });
+        });
+      }
+
+      els.btnCloseCatalog.addEventListener('click', closeCatalogModal);
+      els.catalogModal.addEventListener('click', (e) => {
+        if (e.target === els.catalogModal) closeCatalogModal();
+      });
+      els.catalogSearch.addEventListener('input', renderCatalogBody);
+      els.btnClearSearch.addEventListener('click', () => {
+        els.catalogSearch.value = '';
+        renderCatalogBody();
+        els.catalogSearch.focus();
+      });
+
+      /* ---------------------------------------------------------
+         9. INTENSIDAD OPCIONAL (1 A 5 PUNTOS)
+      --------------------------------------------------------- */
+      function renderIntensityDots() {
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+          const isSelected = selIntensity !== null && i <= selIntensity;
+          html += `
+            <button
+              type="button"
+              data-val="${i}"
+              aria-label="${INTENSITY_LABELS[i]}"
+              class="int-dot flex-1 py-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                isSelected
+                  ? 'bg-[#2E2A27] border-[#2E2A27] text-[#FAF7F2]'
+                  : 'bg-[#FAF7F2] border-[#E8E0D5] text-muted hover:bg-[#F2ECE3]'
+              }"
+            >
+              <span class="w-2.5 h-2.5 rounded-full ${isSelected ? 'bg-[#FAF7F2]' : 'bg-[#C9BFB2]'}"></span>
+              <span class="text-[11px] font-medium">${i}</span>
+            </button>
+          `;
+        }
+        els.intensityDots.innerHTML = html;
+        els.intensityLabel.textContent = selIntensity ? `· ${INTENSITY_LABELS[selIntensity]}` : '';
+        els.btnClearIntensity.classList.toggle('hidden', !selIntensity);
+
+        els.intensityDots.querySelectorAll('.int-dot').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = Number(btn.dataset.val);
+            selIntensity = selIntensity === val ? null : val;
+            renderIntensityDots();
+          });
+        });
+      }
+
+      els.btnClearIntensity.addEventListener('click', () => {
+        selIntensity = null;
+        renderIntensityDots();
+      });
+
+      /* ---------------------------------------------------------
+         10. FOTOS Y AUDIO
+      --------------------------------------------------------- */
+      function setPhotoPreview(blob) {
+        if (currentPhotoPreviewURL) {
+          URL.revokeObjectURL(currentPhotoPreviewURL);
+          currentPhotoPreviewURL = null;
+        }
+        currentPhotoBlob = blob || null;
+        if (currentPhotoBlob) {
+          currentPhotoPreviewURL = URL.createObjectURL(currentPhotoBlob);
+          els.photoPreviewImg.src = currentPhotoPreviewURL;
+          els.photoPreviewWrap.classList.remove('hidden');
+          els.btnRemovePhoto.classList.remove('hidden');
+          els.btnAddPhoto.classList.add('hidden');
+        } else {
+          els.photoPreviewImg.src = '';
+          els.photoPreviewWrap.classList.add('hidden');
+          els.btnRemovePhoto.classList.add('hidden');
+          els.btnAddPhoto.classList.remove('hidden');
+          els.photoInput.value = '';
+        }
+      }
+
+      els.btnAddPhoto.addEventListener('click', () => els.photoInput.click());
+      els.photoInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const compressed = await compressImage(file);
+        setPhotoPreview(compressed);
+      });
+      els.btnRemovePhoto.addEventListener('click', () => setPhotoPreview(null));
+
+      function setAudioPreview(blob) {
+        if (currentAudioPreviewURL) {
+          URL.revokeObjectURL(currentAudioPreviewURL);
+          currentAudioPreviewURL = null;
+        }
+        currentAudioBlob = blob || null;
+        if (currentAudioBlob) {
+          currentAudioPreviewURL = URL.createObjectURL(currentAudioBlob);
+          els.audioPreviewPlayer.src = currentAudioPreviewURL;
+          els.audioPreviewWrap.classList.remove('hidden');
+          els.audioActions.classList.remove('hidden');
+          els.btnRecordAudio.classList.add('hidden');
+        } else {
+          els.audioPreviewPlayer.src = '';
+          els.audioPreviewWrap.classList.add('hidden');
+          els.audioActions.classList.add('hidden');
+          els.btnRecordAudio.classList.remove('hidden');
+        }
+      }
+
+      async function startRecording() {
+        els.audioErrorMsg.classList.add('hidden');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          els.audioErrorMsg.textContent = 'Tu navegador no permite grabar voz aquí, pero puedes guardar tu emoción o nota sin problema.';
+          els.audioErrorMsg.classList.remove('hidden');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            setAudioPreview(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+          recordingSeconds = 0;
+          els.recordingTimer.textContent = '00:00';
+          els.btnRecordAudio.classList.add('hidden');
+          els.audioPreviewWrap.classList.add('hidden');
+          els.audioActions.classList.add('hidden');
+          els.recordingActiveBox.classList.remove('hidden');
+
+          recordingInterval = setInterval(() => {
+            recordingSeconds++;
+            els.recordingTimer.textContent = formatSeconds(recordingSeconds);
+          }, 1000);
+        } catch {
+          els.audioErrorMsg.textContent = 'No pudimos acceder al micrófono. Si deseas grabar voz, permite el acceso en tu navegador.';
+          els.audioErrorMsg.classList.remove('hidden');
+        }
+      }
+
+      function stopRecording() {
+        clearInterval(recordingInterval);
+        els.recordingActiveBox.classList.add('hidden');
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      els.btnRecordAudio.addEventListener('click', startRecording);
+      els.btnRerecordAudio.addEventListener('click', () => {
+        setAudioPreview(null);
+        startRecording();
+      });
+      els.btnStopAudio.addEventListener('click', stopRecording);
+      els.btnRemoveAudio.addEventListener('click', () => setAudioPreview(null));
+
+      /* ---------------------------------------------------------
+         11. FECHA Y HORA
+      --------------------------------------------------------- */
+      function updateTimeDisplay() {
+        if (!customTimestamp) {
+          els.timeDisplay.textContent = `Ahora · ${formatTime(Date.now())}`;
+        } else {
+          els.timeDisplay.textContent = `${getDateGroupLabel(customTimestamp)} · ${formatTime(customTimestamp)}`;
+        }
+      }
+
+      els.btnToggleTime.addEventListener('click', () => {
+        const isHidden = els.customTimeWrap.classList.contains('hidden');
+        els.customTimeWrap.classList.toggle('hidden');
+        if (isHidden) {
+          els.datetimeInput.value = toDatetimeLocalValue(customTimestamp || Date.now());
+        }
+      });
+
+      els.datetimeInput.addEventListener('change', () => {
+        if (els.datetimeInput.value) {
+          customTimestamp = new Date(els.datetimeInput.value).getTime();
+          updateTimeDisplay();
+        }
+      });
+
+      /* ---------------------------------------------------------
+         12. MODAL DE CREACIÓN / EDICIÓN
+      --------------------------------------------------------- */
+      function openEntryModal(entryToEdit = null) {
+        editingId = entryToEdit ? entryToEdit.id : null;
+        selFamilyId = entryToEdit ? entryToEdit.familyId : null;
+        selLevel2 = entryToEdit ? entryToEdit.level2 : null;
+        selLevel3 = entryToEdit ? entryToEdit.level3 : null;
+        selIntensity = entryToEdit ? entryToEdit.intensity : null;
+        customTimestamp = entryToEdit ? entryToEdit.timestamp : null;
+        progressiveOpen = true;
+
+        els.modalTitle.textContent = editingId ? 'Precisar o editar recuerdo' : '¿Cómo te sientes ahora?';
+        els.btnSave.textContent = editingId ? 'Guardar cambios' : 'Guardar en mi álbum';
+        els.noteInput.value = entryToEdit?.note || '';
+        els.emotionError.classList.add('hidden');
+        els.audioErrorMsg.classList.add('hidden');
+        els.customTimeWrap.classList.add('hidden');
+
+        setPhotoPreview(entryToEdit?.photoBlob || null);
+        setAudioPreview(entryToEdit?.audioBlob || null);
+        updateEmotionSelectorUI();
+        renderIntensityDots();
+        updateTimeDisplay();
+
+        els.modal.classList.remove('hidden');
+        els.modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeEntryModal() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+        setPhotoPreview(null);
+        setAudioPreview(null);
+        els.modal.classList.add('hidden');
+        els.modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      els.btnNewDesktop.addEventListener('click', () => openEntryModal());
+      els.btnNewMobile.addEventListener('click', () => openEntryModal());
+      els.btnCloseModal.addEventListener('click', closeEntryModal);
+      els.btnCancelForm.addEventListener('click', closeEntryModal);
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeEntryModal();
+      });
+
+      els.form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!selFamilyId) {
+          els.emotionError.classList.remove('hidden');
+          els.unsureContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+
+        const fam = FAMILY_MAP[selFamilyId] || UNSURE_EMOTION;
+        const now = Date.now();
+        const entry = {
+          id: editingId || `mem_${now}_${Math.random().toString(36).slice(2, 8)}`,
+          familyId: fam.id,
+          level1: fam.name,
+          level2: selLevel2,
+          level3: selLevel3,
+          emotionName: selLevel3 || selLevel2 || fam.name,
+          intensity: selIntensity,
+          note: els.noteInput.value.trim(),
+          photoBlob: currentPhotoBlob || null,
+          audioBlob: currentAudioBlob || null,
+          timestamp: customTimestamp || now,
+          updatedAt: now
+        };
+
+        try {
+          await saveEntryToDB(entry);
+          allEntries = await getAllEntries();
+          renderFilterChips();
+          renderTimeline();
+          closeEntryModal();
+          showToast(editingId ? 'Recuerdo actualizado' : 'Guardado en tu álbum');
+        } catch {
+          showToast('No se pudo guardar en este momento.');
+        }
+      });
+
+      /* ---------------------------------------------------------
+         13. VISTA DE DETALLE DE UN RECUERDO
+      --------------------------------------------------------- */
+      function revokeDetailURLs() {
+        activeDetailURLs.forEach(u => URL.revokeObjectURL(u));
+        activeDetailURLs = [];
+      }
+
+      function openDetailModal(entry) {
+        revokeDetailURLs();
+        currentDetailEntry = entry;
+        const fam = FAMILY_MAP[entry.familyId] || UNSURE_EMOTION;
+        const pathSub = getEntryPathSubtitle(entry);
+
+        els.detailColorBar.style.backgroundColor = fam.color;
+        els.detailEmotionTitle.innerHTML = `
+          <span class="inline-flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full" style="background-color:${fam.color};"></span>
+            <span>${escapeHTML(entry.emotionName)}</span>
+          </span>
+        `;
+        els.detailEmotionPath.textContent = pathSub || (fam.id === 'no-se' ? 'Aún sin nombrar — puedes precisarla cuando quieras' : '');
+        els.detailDatetime.textContent = `${getDateGroupLabel(entry.timestamp)} · ${formatTime(entry.timestamp)}`;
+        els.detailDeleteConfirm.classList.add('hidden');
+
+        let bodyHTML = '';
+
+        if (entry.intensity) {
+          bodyHTML += `
+            <div class="flex items-center gap-2.5 text-xs text-muted bg-white rounded-2xl px-4 py-2.5 border border-[#E8E0D5]">
+              <span>Intensidad:</span>
+              ${renderIntensityDotsHTML(entry.intensity, fam.color)}
+              <span class="font-medium text-ink">${INTENSITY_LABELS[entry.intensity] || ''}</span>
+            </div>
+          `;
+        }
+
+        if (entry.note) {
+          bodyHTML += `
+            <div class="bg-white rounded-2xl p-4 border border-[#E8E0D5]">
+              <p class="text-sm text-ink leading-relaxed whitespace-pre-wrap">${escapeHTML(entry.note)}</p>
+            </div>
+          `;
+        }
+
+        if (entry.photoBlob) {
+          const pUrl = URL.createObjectURL(entry.photoBlob);
+          activeDetailURLs.push(pUrl);
+          bodyHTML += `
+            <div class="rounded-2xl overflow-hidden border border-[#E8E0D5] bg-white">
+              <img src="${pUrl}" data-detail-photo="${pUrl}" alt="Foto del recuerdo" class="w-full max-h-80 object-cover cursor-zoom-in hover:opacity-95 transition-opacity" />
+            </div>
+          `;
+        }
+
+        if (entry.audioBlob) {
+          const aUrl = URL.createObjectURL(entry.audioBlob);
+          activeDetailURLs.push(aUrl);
+          bodyHTML += `
+            <div class="bg-white rounded-2xl p-3 border border-[#E8E0D5]">
+              <div class="text-[11px] text-muted mb-1.5">Nota de voz</div>
+              <audio controls src="${aUrl}" class="w-full"></audio>
+            </div>
+          `;
+        }
+
+        if (!entry.note && !entry.photoBlob && !entry.audioBlob) {
+          bodyHTML += `
+            <div class="text-xs text-muted text-center py-4 bg-white rounded-2xl border border-[#E8E0D5]">
+              Guardaste solo esta emoción en este momento. Puedes añadir una nota o precisarla cuando quieras.
+            </div>
+          `;
+        }
+
+        els.detailBody.innerHTML = bodyHTML;
+        els.detailBody.querySelector('[data-detail-photo]')?.addEventListener('click', (e) => {
+          openLightbox(e.currentTarget.dataset.detailPhoto);
+        });
+
+        els.detailModal.classList.remove('hidden');
+        els.detailModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDetailModal() {
+        revokeDetailURLs();
+        currentDetailEntry = null;
+        els.detailModal.classList.add('hidden');
+        els.detailModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      els.btnCloseDetail.addEventListener('click', closeDetailModal);
+      els.detailModal.addEventListener('click', (e) => {
+        if (e.target === els.detailModal) closeDetailModal();
+      });
+
+      els.btnDetailEdit.addEventListener('click', () => {
+        const entry = currentDetailEntry;
+        closeDetailModal();
+        if (entry) openEntryModal(entry);
+      });
+
+      els.btnDetailDelete.addEventListener('click', () => {
+        els.detailDeleteConfirm.classList.remove('hidden');
+      });
+      els.btnDetailCancelDel.addEventListener('click', () => {
+        els.detailDeleteConfirm.classList.add('hidden');
+      });
+      els.btnDetailConfirmDel.addEventListener('click', async () => {
+        if (!currentDetailEntry) return;
+        try {
+          await deleteEntryFromDB(currentDetailEntry.id);
+          allEntries = await getAllEntries();
+          renderFilterChips();
+          renderTimeline();
+          closeDetailModal();
+          showToast('Recuerdo eliminado');
+        } catch {
+          showToast('No se pudo eliminar.');
+        }
+      });
+
+      /* ---------------------------------------------------------
+         14. LIGHTBOX Y TECLA ESCAPE
+      --------------------------------------------------------- */
+      function openLightbox(url) {
+        els.lightboxImg.src = url;
+        els.lightbox.classList.remove('hidden');
+        els.lightbox.classList.add('flex');
+      }
+
+      function closeLightbox() {
+        els.lightbox.classList.add('hidden');
+        els.lightbox.classList.remove('flex');
+        els.lightboxImg.src = '';
+      }
+
+      els.btnCloseLightbox.addEventListener('click', closeLightbox);
+      els.lightbox.addEventListener('click', (e) => {
+        if (e.target === els.lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!els.lightbox.classList.contains('hidden')) closeLightbox();
+        else if (!els.catalogModal.classList.contains('hidden')) closeCatalogModal();
+        else if (!els.detailModal.classList.contains('hidden')) closeDetailModal();
+        else if (!els.modal.classList.contains('hidden')) closeEntryModal();
+      });
+
+      /* ---------------------------------------------------------
+         15. INICIALIZACIÓN
+      --------------------------------------------------------- */
+      async function init() {
+        renderInitialEmotionSelector();
+        try {
+          allEntries = await getAllEntries();
+        } catch {
+          allEntries = [];
+        }
+        renderFilterChips();
+        renderTimeline();
+      }
+
+      init();
+    })();
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist();
+  }
+</script>
+</body>
+</html>
