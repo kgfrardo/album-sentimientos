@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Plan Nutricional · Fin de Año</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#1B7F5C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Plan Nutricional" />
+  <meta name="description" content="Plan nutricional de fin de año: siguiente comida, menú diario y lista de compras." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF7F3',
+              100: '#D5ECE2',
+              200: '#AEDAC7',
+              500: '#249970',
+              600: '#1B7F5C',
+              700: '#156549',
+            },
+            surface: '#F6F8F7',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Ajustes mínimos para sensación de app nativa móvil */
+    html, body {
+      background-color: #F6F8F7;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       HEADER FIJO SUPERIOR
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-[#F6F8F7]/90 backdrop-blur-md border-b border-gray-200/70">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Icono hoja/salud -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c4.5-2.5 8-6.5 8-12 0-2-.5-4-1.5-5.5C15 3.5 12 5 12 8c0-3-3-4.5-6.5-4.5C4.5 5 4 7 4 9c0 5.5 3.5 9.5 8 12z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-bold text-gray-900 leading-tight truncate">Plan Nutricional</h1>
+          <p class="text-xs text-gray-500 font-medium truncate">Fin de Año · 29 dic – 1 ene</p>
+        </div>
+      </div>
+
+      <!-- Enlace discreto para volver al inicio de GitHub Pages -->
+      <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 active:scale-95 transition shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Inicio</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL (VISTAS)
+       ========================================================= -->
+  <main id="app-content" class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-28">
+    <!-- Se renderiza dinámicamente según la pestaña activa -->
+  </main>
+
+  <!-- =========================================================
+       NAVEGACIÓN INFERIOR FIJA (BOTTOM TAB BAR)
+       Orden práctico: 1. Ahora | 2. Menú | 3. Compras
+       ========================================================= -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/80 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+    <div class="max-w-lg mx-auto grid grid-cols-3 px-2 pt-1.5 pb-1">
+      <!-- Tab 1: Ahora -->
+      <button onclick="switchTab('ahora')" id="tab-ahora" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Ahora</span>
+      </button>
+
+      <!-- Tab 2: Menú -->
+      <button onclick="switchTab('menu')" id="tab-menu" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Menú</span>
+      </button>
+
+      <!-- Tab 3: Compras -->
+      <button onclick="switchTab('compras')" id="tab-compras" class="tab-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95">
+        <div class="relative">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="nav-compras-badge" class="hidden absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[11px] font-semibold">Compras</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       TOAST DE NOTIFICACIONES (SIN ALERT)
+       ========================================================= -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-msg">Listo</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN CONFIRM)
+       ========================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs px-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl border border-gray-100 animate-fade-in">
+      <h3 id="modal-title" class="text-base font-bold text-gray-900">¿Reiniciar lista?</h3>
+      <p id="modal-desc" class="text-sm text-gray-600 mt-1.5">Se desmarcarán todos los artículos comprados. Esta acción no afecta tu menú diario.</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">Cancelar</button>
+        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 transition">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. DATOS DEL PLAN NUTRICIONAL (4 DÍAS)
+    // ---------------------------------------------------------
+    const MEAL_SLOTS = [
+      { id: 'desayuno', label: 'Desayuno', schedule: 'Antes de 10:00', startMin: 0, endMin: 10 * 60 },
+      { id: 'col1',     label: 'COL 1',    schedule: '10:00 – 12:30',  startMin: 10 * 60, endMin: 12 * 60 + 30 },
+      { id: 'comida',   label: 'Comida',   schedule: '12:30 – 16:00',  startMin: 12 * 60 + 30, endMin: 16 * 60 },
+      { id: 'col2',     label: 'COL 2',    schedule: '16:00 – 19:00',  startMin: 16 * 60, endMin: 19 * 60 },
+      { id: 'cena',     label: 'Cena',     schedule: '19:00 – 23:59',  startMin: 19 * 60, endMin: 24 * 60 }
+    ];
+
+    const DAILY_RATIONS = [
+      { name: 'Verdura', qty: '3' },
+      { name: 'Fruta', qty: '5' },
+      { name: 'Cereales', qty: '7*' },
+      { name: 'Origen animal', qty: '3' },
+      { name: 'Leche', qty: '1 taza' },
+      { name: 'Leguminosas', qty: '3*' },
+      { name: 'Grasas', qty: '7' }
+    ];
+
+    const MENU_DAYS = [
+      {
+        id: '2026-12-29',
+        monthDay: '12-29',
+        shortLabel: 'Mar 29 dic',
+        fullLabel: 'Martes 29 de diciembre',
+        meals: [
+          {
+            slotId: 'desayuno',
+            items: ['1 taza leche descremada', '2 claras c/ chayote', '2 tortillas', '2 aceite', '1/2 pera'],
+            note: 'Prioridad baja en potasio',
+            alert: false
+          },
+          {
+            slotId: 'col1',
+            items: ['3/4 piña'],
+            note: 'Fruta baja en potasio',
+            alert: false
+          },
+          {
+            slotId: 'comida',
+            items: ['40 g pollo', '1/2 arroz integral', '1/2 lenteja', '1 ejote', '3 aceite', '1 manzana'],
+            note: 'Plato principal',
+            alert: false
+          },
+          {
+            slotId: 'col2',
+            items: ['1/2 taza frijol cocido (revisar reparto)'],
+            note: 'Validar suma de leguminosas',
+            alert: true
+          },
+          {
+            slotId: 'cena',
+            items: ['40 g queso panela', '1/4 coliflor', '1/2 frijol', '2 pan', '2 aceite', '1/2 arándanos'],
+            note: 'Cena ligera',
+            alert: false
+          }
+        ]
+      },
+      {
+        id: '2026-12-30',
+        monthDay: '12-30',
+        shortLabel: 'Mié 30 dic',
+        fullLabel: 'Miércoles 30 de diciembre',
+        meals: [
+          {
+            slotId: 'desayuno',
+            items: ['1 taza leche descremada', '1/2 avena', '1/4 zanahoria', '1/4 requesón', '2 grasa', '1 fresa'],
+            note: 'Cuidar tope semanal de fresa',
+            alert: true
+          },
+          {
+            slotId: 'col1',
+            items: ['1 mandarina'],
+            note: 'Temporada cítrica · Tope renal',
+            alert: true
+          },
+          {
+            slotId: 'comida',
+            items: ['40 g pescado', '1/2 papa', '1/2 garbanzo', '1 sopa verduras', '3 aceite', '3 guayabas'],
+            note: 'Cuidar tope de guayaba',
+            alert: true
+          },
+          {
+            slotId: 'col2',
+            items: ['1/2 jícama', '1 fruta permitida'],
+            note: 'Temporada cítrica',
+            alert: false
+          },
+          {
+            slotId: 'cena',
+            items: ['1 huevo (máx. 3/sem)', '1/4 calabacita', '1/2 haba', '2 tortillas', '2 grasa', '1/2 toronja'],
+            note: 'Respetar tope semanal de huevo',
+            alert: true
+          }
+        ]
+      },
+      {
+        id: '2026-12-31',
+        monthDay: '12-31',
+        shortLabel: 'Jue 31 dic',
+        fullLabel: 'Jueves 31 de diciembre',
+        meals: [
+          {
+            slotId: 'desayuno',
+            items: ['1 taza leche descremada', '40 g queso fresco', '1 flor calabaza', '2 bolillo', '2 grasa', '1 sandía'],
+            note: 'Desayuno',
+            alert: false
+          },
+          {
+            slotId: 'col1',
+            items: ['15 uvas'],
+            note: 'Respetar topes',
+            alert: true
+          },
+          {
+            slotId: 'comida',
+            items: ['40 g res magra (máx. 1/sem)', '1/2 pasta', '1/2 alubia', '1/4 col', '3 grasa', '1 naranja'],
+            note: 'Máx. 1 vez/semana res',
+            alert: true
+          },
+          {
+            slotId: 'col2',
+            items: ['1/2 pepino/rábano', '1/2 papaya'],
+            note: 'Respetar topes',
+            alert: true
+          },
+          {
+            slotId: 'cena',
+            items: ['40 g pollo', '1/4 betabel', '1/2 alverjón', '2 pan/equivalente', '2 grasa', '3 ciruelas'],
+            note: 'Cena',
+            alert: false
+          }
+        ]
+      },
+      {
+        id: '2027-01-01',
+        monthDay: '01-01',
+        shortLabel: '1 ene',
+        fullLabel: 'Viernes 1 de enero',
+        meals: [
+          {
+            slotId: 'desayuno',
+            items: ['1 taza leche descremada', '30 g soya/2 claras', '1/4 poro-cebolla', '3 amaranto', '2 grasa', '1/2 chicozapote'],
+            note: 'Desayuno',
+            alert: false
+          },
+          {
+            slotId: 'col1',
+            items: ['1 frambuesa'],
+            note: 'Fruta baja en potasio',
+            alert: false
+          },
+          {
+            slotId: 'comida',
+            items: ['3 sardinas aceite (o 1 tomate, máx. 3/sem)', '1/3 camote', '1/2 lenteja', '1/4 pimiento', '3 grasa', '1/2 pera'],
+            note: 'Respetar tope semanal de sardina',
+            alert: true
+          },
+          {
+            slotId: 'col2',
+            items: ['1/2 manzana picada'],
+            note: 'Colación baja en potasio',
+            alert: false
+          },
+          {
+            slotId: 'cena',
+            items: ['40 g queso Oaxaca', '1 nopal', '1/2 frijol', '2 tortillas', '2 grasa', '12 lichis'],
+            note: 'Cena',
+            alert: false
+          }
+        ]
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. DATOS DE LA LISTA DE COMPRAS CONSOLIDADA
+    // ---------------------------------------------------------
+    const SHOPPING_CATEGORIES = [
+      {
+        id: 'frutas',
+        name: 'Frutas',
+        icon: '🍎',
+        items: [
+          { id: 'f1',  name: 'Pera', qty: '1 pza', tag: 'Baja K', isCaution: false },
+          { id: 'f2',  name: 'Piña', qty: '3/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'f3',  name: 'Manzana', qty: '1.5 pzas', tag: 'Baja K', isCaution: false },
+          { id: 'f4',  name: 'Arándanos frescos', qty: '1/2 taza', tag: 'Baja K', isCaution: false },
+          { id: 'f5',  name: 'Fresa', qty: '1 porción', tag: 'Tope renal', isCaution: true },
+          { id: 'f6',  name: 'Mandarina', qty: '1 pza', tag: 'Tope renal', isCaution: true },
+          { id: 'f7',  name: 'Guayaba', qty: '3 pzas', tag: 'Tope renal', isCaution: true },
+          { id: 'f8',  name: 'Toronja', qty: '1/2 pza', tag: 'Rica K', isCaution: true },
+          { id: 'f9',  name: 'Sandía', qty: '1 porción', tag: 'Baja K', isCaution: false },
+          { id: 'f10', name: 'Uvas', qty: '15 pzas', tag: 'Baja K', isCaution: false },
+          { id: 'f11', name: 'Papaya', qty: '1/2 porción', tag: 'Rica K', isCaution: true },
+          { id: 'f12', name: 'Naranja', qty: '1 pza', tag: 'Tope renal', isCaution: true },
+          { id: 'f13', name: 'Ciruelas', qty: '3 pzas', tag: 'Baja K', isCaution: false },
+          { id: 'f14', name: 'Chicozapote', qty: '1/2 pza', tag: 'Baja K', isCaution: false },
+          { id: 'f15', name: 'Frambuesa', qty: '1 porción', tag: 'Baja K', isCaution: false },
+          { id: 'f16', name: 'Lichis', qty: '12 pzas', tag: 'Baja K', isCaution: false },
+          { id: 'f17', name: 'Fruta permitida extra COL 2 mié', qty: '1 porción', tag: 'Sugerencia baja K', isCaution: false }
+        ]
+      },
+      {
+        id: 'verduras',
+        name: 'Verduras',
+        icon: '🥦',
+        items: [
+          { id: 'v1',  name: 'Chayote', qty: '1 porción', tag: 'Baja K', isCaution: false },
+          { id: 'v2',  name: 'Ejote', qty: '1 porción', tag: 'Baja K', isCaution: false },
+          { id: 'v3',  name: 'Coliflor', qty: '1/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v4',  name: 'Zanahoria', qty: '1/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v5',  name: 'Jícama', qty: '1/2 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v6',  name: 'Sopa de verduras', qty: '1 porción', tag: 'Baja K', isCaution: false },
+          { id: 'v7',  name: 'Calabacita', qty: '1/4 taza', tag: 'Rica K', isCaution: true },
+          { id: 'v8',  name: 'Flor de calabaza', qty: '1 porción', tag: 'Baja K', isCaution: false },
+          { id: 'v9',  name: 'Pepino o rábano', qty: '1/2 taza', tag: 'Rica K', isCaution: true },
+          { id: 'v10', name: 'Col', qty: '1/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v11', name: 'Betabel', qty: '1/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v12', name: 'Poro y cebolla', qty: '1/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v13', name: 'Pimiento cocido', qty: '1/4 taza', tag: 'Baja K', isCaution: false },
+          { id: 'v14', name: 'Nopal', qty: '1 pza', tag: 'Rica K', isCaution: true }
+        ]
+      },
+      {
+        id: 'proteinas',
+        name: 'Proteínas y Lácteos',
+        icon: '🥛',
+        items: [
+          { id: 'p1',  name: 'Leche descremada', qty: '4 tazas / ~1 L', tag: 'No "Lala"', isCaution: true },
+          { id: 'p2',  name: 'Huevo / claras', qty: '5 pzas o 1 huevo + claras', tag: 'Máx. 3 huevos/sem', isCaution: true },
+          { id: 'p3',  name: 'Pollo magro', qty: '80 g', tag: '2 comidas', isCaution: false },
+          { id: 'p4',  name: 'Pescado', qty: '40 g', tag: '', isCaution: false },
+          { id: 'p5',  name: 'Res magra', qty: '40 g', tag: 'Máx. 1/sem', isCaution: true },
+          { id: 'p6',  name: 'Sardinas en aceite', qty: '3 pzas / 1 lata', tag: 'Máx. 3/sem', isCaution: true },
+          { id: 'p7',  name: 'Queso panela', qty: '40 g', tag: '', isCaution: false },
+          { id: 'p8',  name: 'Requesón', qty: '1/4 taza', tag: '', isCaution: false },
+          { id: 'p9',  name: 'Queso fresco', qty: '40 g', tag: '', isCaution: false },
+          { id: 'p10', name: 'Queso Oaxaca', qty: '40 g', tag: '', isCaution: false }
+        ]
+      },
+      {
+        id: 'leguminosas',
+        name: 'Leguminosas (remojo/cocción renal)',
+        icon: '🫘',
+        items: [
+          { id: 'l1', name: 'Frijol', qty: '1.5 tazas cocidas', tag: '', isCaution: false },
+          { id: 'l2', name: 'Lenteja', qty: '1 taza cocida', tag: '', isCaution: false },
+          { id: 'l3', name: 'Garbanzo', qty: '1/2 taza cocida', tag: '', isCaution: false },
+          { id: 'l4', name: 'Haba', qty: '1/2 taza cocida', tag: '', isCaution: false },
+          { id: 'l5', name: 'Alubia', qty: '1/2 taza cocida', tag: '', isCaution: false },
+          { id: 'l6', name: 'Alverjón', qty: '1/2 taza cocida', tag: '', isCaution: false },
+          { id: 'l7', name: 'Soya / texturizada', qty: '30 g', tag: 'Opcional 1 ene', isCaution: false }
+        ]
+      },
+      {
+        id: 'cereales',
+        name: 'Cereales y Panadería',
+        icon: '🌾',
+        items: [
+          { id: 'c1', name: 'Tortillas de maíz', qty: '6 pzas', tag: '', isCaution: false },
+          { id: 'c2', name: 'Pan de caja o equivalente', qty: '4 rebanadas', tag: '', isCaution: false },
+          { id: 'c3', name: 'Bolillo sin migajón', qty: '2 porciones', tag: '', isCaution: false },
+          { id: 'c4', name: 'Arroz integral', qty: '1/2 taza cocida', tag: '', isCaution: false },
+          { id: 'c5', name: 'Avena', qty: '1/2 taza', tag: '', isCaution: false },
+          { id: 'c6', name: 'Papa', qty: '1/2 porción', tag: '', isCaution: false },
+          { id: 'c7', name: 'Pasta', qty: '1/2 taza cocida', tag: '', isCaution: false },
+          { id: 'c8', name: 'Amaranto', qty: '3 porciones', tag: '', isCaution: false },
+          { id: 'c9', name: 'Camote', qty: '1/3 porción', tag: '', isCaution: false }
+        ]
+      },
+      {
+        id: 'grasas',
+        name: 'Grasas y Despensa',
+        icon: '🫒',
+        items: [
+          { id: 'g1', name: 'Aceite vegetal', qty: '28 cditas / ~140 ml', tag: '1 cdita = 5 ml · Alternar si autoriza médico', isCaution: false }
+        ]
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 3. ESTADO Y PERSISTENCIA (localStorage)
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'plan_nutricional_fin_anio_v1';
+
+    let state = {
+      activeTab: 'ahora', // 'ahora' | 'menu' | 'compras'
+      selectedDayId: detectInitialDayId(),
+      completedMeals: {}, // { '2026-12-29_desayuno': true }
+      boughtItems: {},    // { 'f1': true }
+      shoppingSearch: '',
+      shoppingFilter: 'all' // 'all' | 'pending' | 'caution'
+    };
+
+    /**
+     * Detecta la fecha actual del dispositivo.
+     * Si cae entre el 29 de diciembre y el 1 de enero, selecciona ese día.
+     * De lo contrario, inicia en Martes 29 dic.
+     */
+    function detectInitialDayId() {
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const key = `${mm}-${dd}`;
+      const match = MENU_DAYS.find(d => d.monthDay === key);
+      return match ? match.id : MENU_DAYS[0].id;
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.completedMeals) state.completedMeals = parsed.completedMeals;
+          if (parsed.boughtItems) state.boughtItems = parsed.boughtItems;
+        }
+      } catch (err) {
+        console.error('Error al cargar estado de localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completedMeals: state.completedMeals,
+          boughtItems: state.boughtItems
+        }));
+      } catch (err) {
+        console.error('Error al guardar estado en localStorage:', err);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. UTILIDADES DE TIEMPO Y COMIDAS
+    // ---------------------------------------------------------
+    function getCurrentTimeSlotIndex() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const idx = MEAL_SLOTS.findIndex(s => mins >= s.startMin && mins < s.endMin);
+      return idx !== -1 ? idx : 0;
+    }
+
+    function getMealKey(dayId, slotId) {
+      return `${dayId}_${slotId}`;
+    }
+
+    function isMealCompleted(dayId, slotId) {
+      return Boolean(state.completedMeals[getMealKey(dayId, slotId)]);
+    }
+
+    /**
+     * Determina cuál es la SIGUIENTE COMIDA a mostrar en la tarjeta protagonista:
+     * 1. Toma el horario actual. Si esa comida no está marcada, la muestra.
+     * 2. Si ya está marcada, busca la siguiente comida pendiente del día.
+     * 3. Si no hay después, busca si quedó alguna pendiente más temprano.
+     * 4. Si todas están completadas, devuelve null.
+     */
+    function getNextMealInfo(day) {
+      const currentSlotIdx = getCurrentTimeSlotIndex();
+
+      // Buscar desde el horario actual hacia adelante
+      for (let i = currentSlotIdx; i < day.meals.length; i++) {
+        if (!isMealCompleted(day.id, day.meals[i].slotId)) {
+          return { index: i, meal: day.meals[i], slot: MEAL_SLOTS[i] };
+        }
+      }
+      // Si ya completó las de la tarde/noche, revisar si quedó alguna anterior pendiente
+      for (let i = 0; i < currentSlotIdx; i++) {
+        if (!isMealCompleted(day.id, day.meals[i].slotId)) {
+          return { index: i, meal: day.meals[i], slot: MEAL_SLOTS[i] };
+        }
+      }
+      return null; // Todas completadas
+    }
+
+    function formatCurrentTime() {
+      const now = new Date();
+      return now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ---------------------------------------------------------
+    // 5. ACCIONES INTERACTIVAS
+    // ---------------------------------------------------------
+    function switchTab(tab) {
+      state.activeTab = tab;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectDay(dayId) {
+      state.selectedDayId = dayId;
+      render();
+    }
+
+    function toggleMeal(dayId, slotId, showFeedback = false) {
+      const key = getMealKey(dayId, slotId);
+      const nextVal = !state.completedMeals[key];
+      if (nextVal) {
+        state.completedMeals[key] = true;
+        if (showFeedback) showToast('¡Comida registrada!');
+      } else {
+        delete state.completedMeals[key];
+      }
+      saveState();
+      render();
+    }
+
+    function toggleShoppingItem(itemId) {
+      if (state.boughtItems[itemId]) {
+        delete state.boughtItems[itemId];
+      } else {
+        state.boughtItems[itemId] = true;
+      }
+      saveState();
+      render();
+    }
+
+    function setShoppingFilter(filter) {
+      state.shoppingFilter = filter;
+      render();
+    }
+
+    function onShoppingSearch(value) {
+      state.shoppingSearch = value;
+      renderShoppingListOnly();
+    }
+
+    function copyShoppingList() {
+      const pendingLines = [];
+      const boughtLines = [];
+
+      SHOPPING_CATEGORIES.forEach(cat => {
+        const catPending = [];
+        cat.items.forEach(item => {
+          const tagText = item.tag ? ` [${item.tag}]` : '';
+          const line = `- ${item.name} (${item.qty})${tagText}`;
+          if (state.boughtItems[item.id]) {
+            boughtLines.push(line);
+          } else {
+            catPending.push(line);
+          }
+        });
+        if (catPending.length > 0) {
+          pendingLines.push(`${cat.icon} ${cat.name.toUpperCase()}\n${catPending.join('\n')}`);
+        }
+      });
+
+      const header = '🛒 LISTA DE COMPRAS · PLAN FIN DE AÑO (29 dic – 1 ene)\n';
+      const body = pendingLines.length > 0
+        ? `\nPENDIENTES:\n\n${pendingLines.join('\n\n')}`
+        : '\n¡Todos los artículos están marcados como comprados!';
+
+      const fullText = header + body;
+
+      // Uso de execCommand('copy') para máxima compatibilidad en iFrames y móviles
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = fullText;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast('Lista copiada al portapapeles');
+        } else {
+          showToast('No se pudo copiar automáticamente');
+        }
+      } catch (err) {
+        console.error('Error al copiar:', err);
+        showToast('Error al copiar la lista');
+      }
+    }
+
+    function askResetShopping() {
+      const modal = document.getElementById('confirm-modal');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      confirmBtn.onclick = () => {
+        state.boughtItems = {};
+        saveState();
+        closeConfirmModal();
+        render();
+        showToast('Lista de compras reiniciada');
+      };
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ---------------------------------------------------------
+    // 6. COMPONENTES DE RENDERIZADO
+    // ---------------------------------------------------------
+    function renderDayPills() {
+      return `
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">
+          ${MENU_DAYS.map(d => {
+            const active = d.id === state.selectedDayId;
+            const doneCount = d.meals.filter(m => isMealCompleted(d.id, m.slotId)).length;
+            return `
+              <button onclick="selectDay('${d.id}')" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 flex items-center gap-1.5 ${
+                active
+                  ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                  : 'bg-white text-gray-700 border-gray-200 hover:border-brand-200'
+              }">
+                <span>${d.shortLabel}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full ${
+                  active ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'
+                }">${doneCount}/5</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- VISTA 1: AHORA (SIGUIENTE COMIDA) ---
+    function renderAhoraView() {
+      const day = MENU_DAYS.find(d => d.id === state.selectedDayId) || MENU_DAYS[0];
+      const nextInfo = getNextMealInfo(day);
+      const completedCount = day.meals.filter(m => isMealCompleted(day.id, m.slotId)).length;
+
+      let heroHtml = '';
+
+      if (!nextInfo) {
+        // Todas las comidas del día completadas
+        heroHtml = `
+          <div class="bg-white rounded-3xl p-6 border border-brand-100 shadow-xs text-center animate-fade-in">
+            <div class="w-14 h-14 mx-auto rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 class="text-lg font-bold text-gray-900">¡Día completado!</h2>
+            <p class="text-sm text-gray-500 mt-1">Completaste las 5 comidas de <span class="font-semibold text-gray-700">${day.fullLabel}</span>.</p>
+            <button onclick="switchTab('menu')" class="mt-4 inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-brand-50 text-brand-700 text-sm font-semibold hover:bg-brand-100 transition">
+              Revisar menú del día
+            </button>
+          </div>
+        `;
+      } else {
+        const { index, meal, slot } = nextInfo;
+        const followingMeal = day.meals[index + 1] ? { meal: day.meals[index + 1], slot: MEAL_SLOTS[index + 1] } : null;
+
+        heroHtml = `
+          <div class="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs animate-fade-in">
+            <!-- Encabezado de tarjeta protagonista -->
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
+                  Siguiente comida · ${formatCurrentTime()}
+                </span>
+                <h2 class="text-2xl font-bold text-gray-900 mt-2">${slot.label}</h2>
+                <p class="text-xs font-medium text-gray-500 mt-0.5">Horario sugerido: ${slot.schedule}</p>
+              </div>
+              <span class="text-xs font-semibold text-gray-400 bg-gray-50 px-2.5 py-1 rounded-xl border border-gray-100">
+                ${completedCount}/5 hoy
+              </span>
+            </div>
+
+            <!-- Nota renal / nutricional -->
+            <div class="mt-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold ${
+              meal.alert
+                ? 'bg-amber-50 text-amber-800 border border-amber-200/70'
+                : 'bg-brand-50/70 text-brand-700 border border-brand-100'
+            }">
+              <span>${meal.alert ? '⚠️' : '🌿'}</span>
+              <span>${meal.note}</span>
+            </div>
+
+            <!-- Lista desglosada de ingredientes/porciones -->
+            <div class="mt-4 space-y-2">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Porciones de esta comida</p>
+              <ul class="space-y-2">
+                ${meal.items.map(item => `
+                  <li class="flex items-center gap-2.5 bg-[#F6F8F7] px-3.5 py-2.5 rounded-2xl text-sm font-medium text-gray-800">
+                    <span class="w-2 h-2 rounded-full bg-brand-500 shrink-0"></span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <!-- Botón grande "Marcar como comida" -->
+            <button onclick="toggleMeal('${day.id}', '${slot.id}', true)" class="mt-5 w-full py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Marcar como comida</span>
+            </button>
+          </div>
+
+          <!-- Vista previa rápida de la comida que sigue después -->
+          ${followingMeal ? `
+            <div class="mt-3 bg-white/80 rounded-2xl p-4 border border-gray-200/70 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Después sigue · ${followingMeal.slot.schedule}</p>
+                <p class="text-sm font-bold text-gray-800 mt-0.5">${followingMeal.slot.label}</p>
+                <p class="text-xs text-gray-500 truncate mt-0.5">${followingMeal.meal.items.join(' + ')}</p>
+              </div>
+              <button onclick="switchTab('menu')" class="shrink-0 text-xs font-semibold text-brand-600 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 transition">
+                Ver menú
+              </button>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      // Mini resumen de distribución diaria de raciones
+      const rationsHtml = `
+        <section class="mt-5 bg-white rounded-3xl p-4 border border-gray-200/70">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Distribución diaria de raciones</h3>
+            <span class="text-[11px] text-gray-400">Meta diaria</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${DAILY_RATIONS.map(r => `
+              <div class="bg-[#F6F8F7] rounded-2xl px-3 py-2 flex items-center justify-between">
+                <span class="text-xs text-gray-600 font-medium">${r.name}</span>
+                <span class="text-xs font-bold text-brand-700">${r.qty}</span>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-[11px] text-amber-700 bg-amber-50/80 border border-amber-100 rounded-xl px-3 py-2 mt-3 leading-relaxed">
+            * Recordatorio: validar las sumas exactas de <strong>cereales</strong> y <strong>leguminosas</strong> en tu próxima consulta nutricional.
+          </p>
+        </section>
+      `;
+
+      return `
+        <div>
+          ${renderDayPills()}
+          ${heroHtml}
+          ${rationsHtml}
+        </div>
+      `;
+    }
+
+    // --- VISTA 2: MENÚ DEL DÍA ---
+    function renderMenuView() {
+      const day = MENU_DAYS.find(d => d.id === state.selectedDayId) || MENU_DAYS[0];
+      const doneCount = day.meals.filter(m => isMealCompleted(day.id, m.slotId)).length;
+      const pct = Math.round((doneCount / day.meals.length) * 100);
+
+      return `
+        <div class="animate-fade-in">
+          ${renderDayPills()}
+
+          <!-- Encabezado del día -->
+          <div class="bg-white rounded-3xl p-4 border border-gray-200/70 mb-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">${day.fullLabel}</h2>
+                <p class="text-xs text-gray-500 mt-0.5">${doneCount} de 5 comidas completadas</p>
+              </div>
+              <span class="text-sm font-bold text-brand-600">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden mt-3">
+              <div class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- Tarjetas de las 5 comidas -->
+          <div class="space-y-3">
+            ${day.meals.map((meal, idx) => {
+              const slot = MEAL_SLOTS[idx];
+              const done = isMealCompleted(day.id, slot.id);
+              return `
+                <div onclick="toggleMeal('${day.id}', '${slot.id}')" class="cursor-pointer bg-white rounded-3xl p-4 border transition active:scale-[0.99] ${
+                  done ? 'border-brand-200 bg-brand-50/30' : 'border-gray-200/80 hover:border-brand-200'
+                }">
+                  <div class="flex items-start gap-3">
+                    <!-- Checkbox -->
+                    <div class="mt-0.5 w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+                      done ? 'bg-brand-600 border-brand-600 text-white' : 'border-gray-300 bg-white'
+                    }">
+                      ${done ? `
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ` : ''}
+                    </div>
+
+                    <!-- Detalle -->
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold ${done ? 'line-through text-gray-400' : 'text-gray-900'}">${slot.label}</h3>
+                        <span class="text-[11px] font-medium text-gray-400">${slot.schedule}</span>
+                      </div>
+
+                      <p class="text-sm mt-1.5 leading-relaxed ${done ? 'line-through text-gray-400' : 'text-gray-700'}">
+                        ${meal.items.join(' + ')}
+                      </p>
+
+                      <div class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
+                        meal.alert
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200/60'
+                          : 'bg-gray-100 text-gray-600'
+                      }">
+                        <span>${meal.alert ? '⚠️' : '•'}</span>
+                        <span>${meal.note}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VISTA 3: LISTA DE COMPRAS ---
+    function getShoppingStats() {
+      let total = 0;
+      let bought = 0;
+      SHOPPING_CATEGORIES.forEach(cat => {
+        cat.items.forEach(item => {
+          total++;
+          if (state.boughtItems[item.id]) bought++;
+        });
+      });
+      return { total, bought, pending: total - bought };
+    }
+
+    function renderShoppingCategoriesHtml() {
+      const query = state.shoppingSearch.trim().toLowerCase();
+      let visibleCount = 0;
+
+      const html = SHOPPING_CATEGORIES.map(cat => {
+        const filteredItems = cat.items.filter(item => {
+          const isBought = Boolean(state.boughtItems[item.id]);
+          if (state.shoppingFilter === 'pending' && isBought) return false;
+          if (state.shoppingFilter === 'caution' && !item.isCaution) return false;
+          if (query) {
+            const haystack = `${item.name} ${item.qty} ${item.tag} ${cat.name}`.toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          return true;
+        });
+
+        if (filteredItems.length === 0) return '';
+        visibleCount += filteredItems.length;
+
+        return `
+          <div class="bg-white rounded-3xl border border-gray-200/80 overflow-hidden">
+            <div class="px-4 py-3 bg-[#F6F8F7]/80 border-b border-gray-100 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
+                <span>${cat.icon}</span>
+                <span>${cat.name}</span>
+              </h3>
+              <span class="text-[11px] font-semibold text-gray-400">${filteredItems.length}</span>
+            </div>
+            <div class="divide-y divide-gray-100">
+              ${filteredItems.map(item => {
+                const bought = Boolean(state.boughtItems[item.id]);
+                return `
+                  <div onclick="toggleShoppingItem('${item.id}')" class="cursor-pointer px-4 py-3 flex items-center gap-3 hover:bg-gray-50/70 active:bg-gray-100/70 transition">
+                    <div class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                      bought ? 'bg-brand-600 border-brand-600 text-white' : 'border-gray-300 bg-white'
+                    }">
+                      ${bought ? `
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ` : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-sm font-semibold truncate ${bought ? 'line-through text-gray-400' : 'text-gray-900'}">${item.name}</span>
+                        <span class="text-xs font-medium shrink-0 ${bought ? 'text-gray-300' : 'text-gray-500'}">${item.qty}</span>
+                      </div>
+                      ${item.tag ? `
+                        <span class="inline-block mt-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold ${
+                          item.isCaution
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200/70'
+                            : 'bg-brand-50 text-brand-700'
+                        }">${item.tag}</span>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (visibleCount === 0) {
+        return `
+          <div class="bg-white rounded-3xl p-8 text-center border border-gray-200/70">
+            <p class="text-sm font-semibold text-gray-600">No hay artículos con este filtro</p>
+            <p class="text-xs text-gray-400 mt-1">Prueba cambiando el filtro o limpiando la búsqueda.</p>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function renderShoppingListOnly() {
+      const container = document.getElementById('shopping-list-container');
+      if (container) {
+        container.innerHTML = renderShoppingCategoriesHtml();
+      }
+    }
+
+    function renderComprasView() {
+      const { total, bought } = getShoppingStats();
+      const pct = total > 0 ? Math.round((bought / total) * 100) : 0;
+
+      const filters = [
+        { id: 'all', label: 'Todos' },
+        { id: 'pending', label: 'Pendientes' },
+        { id: 'caution', label: 'Tope renal/K' }
+      ];
+
+      return `
+        <div class="animate-fade-in space-y-4">
+          <!-- Progreso y acciones -->
+          <div class="bg-white rounded-3xl p-4 border border-gray-200/80">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Lista de compras</h2>
+                <p class="text-xs text-gray-500 mt-0.5">${bought} de ${total} comprados</p>
+              </div>
+              <span class="text-sm font-bold text-brand-600">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden mt-3">
+              <div class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+
+            <!-- Botones Copiar y Reiniciar -->
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button onclick="copyShoppingList()" class="py-2.5 px-3 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>Copiar lista</span>
+              </button>
+              <button onclick="askResetShopping()" class="py-2.5 px-3 rounded-2xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Reiniciar checks</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Buscador y filtros -->
+          <div class="space-y-2.5">
+            <div class="relative">
+              <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="search"
+                value="${state.shoppingSearch.replace(/"/g, '&quot;')}"
+                oninput="onShoppingSearch(this.value)"
+                placeholder="Buscar alimento o etiqueta..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-gray-200 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition"
+              />
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              ${filters.map(f => {
+                const active = state.shoppingFilter === f.id;
+                return `
+                  <button onclick="setShoppingFilter('${f.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                    active
+                      ? 'bg-gray-900 text-white border-gray-900'
+                      : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                  }">
+                    ${f.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Categorías -->
+          <div id="shopping-list-container" class="space-y-3">
+            ${renderShoppingCategoriesHtml()}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 7. RENDER PRINCIPAL Y ACTUALIZACIÓN DE TABS
+    // ---------------------------------------------------------
+    function updateNavUI() {
+      const tabs = ['ahora', 'menu', 'compras'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (!btn) return;
+        if (state.activeTab === t) {
+          btn.classList.add('text-brand-600');
+          btn.classList.remove('text-gray-400');
+        } else {
+          btn.classList.remove('text-brand-600');
+          btn.classList.add('text-gray-400');
+        }
+      });
+
+      // Badge de pendientes en Compras
+      const { pending } = getShoppingStats();
+      const badge = document.getElementById('nav-compras-badge');
+      if (badge) {
+        if (pending > 0) {
+          badge.textContent = pending;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    }
+
+    function render() {
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'ahora') {
+        container.innerHTML = renderAhoraView();
+      } else if (state.activeTab === 'menu') {
+        container.innerHTML = renderMenuView();
+      } else {
+        container.innerHTML = renderComprasView();
+      }
+      updateNavUI();
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+    });
+  </script>
+</body>
+</html>
