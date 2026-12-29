@@ -1,13 +1,13 @@
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#F7F4EF">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Álbum de Sentimientos</title>
-
+  <link rel="manifest" href="./manifest.json">
+ <meta name="theme-color" content="#F7F4EF">
+ <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  
   <!-- Tipografía cálida y legible: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,18 +93,28 @@
         <p class="text-xs sm:text-sm text-muted mt-0.5">Un diario íntimo para nombrar lo que sientes, a tu ritmo.</p>
       </div>
 
-      <!-- Botón principal en escritorio/tablet -->
-      <button
-        id="btn-new-desktop"
-        type="button"
-        class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-sm font-medium shadow-sm hover:bg-[#443E39] active:scale-[0.98] transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-        </svg>
-        Nueva emoción
-      </button>
-    </div>
+     <!-- Acciones del encabezado -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="./dieta.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-[#F2ECE3] text-ink border border-[#E8E0D5] text-xs sm:text-sm font-medium hover:bg-[#E8E0D5]/70 active:scale-[0.98] transition-all"
+        >
+          <span aria-hidden="true">🥗</span>
+          <span>Dieta</span>
+        </a>
+
+        <!-- Botón principal en escritorio/tablet -->
+        <button
+          id="btn-new-desktop"
+          type="button"
+          class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E2A27] text-[#FAF7F2] text-sm font-medium shadow-sm hover:bg-[#443E39] active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Nueva emoción
+        </button>
+      </div>
 
     <!-- Nota discreta de privacidad local -->
     <div class="bg-[#F2ECE3]/80 border-t border-[#E8E0D5]/70">
