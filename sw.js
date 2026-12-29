@@ -1,4 +1,4 @@
-const CACHE = 'album-sentimientos-v1';
+const CACHE = 'album-sentimientos-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
